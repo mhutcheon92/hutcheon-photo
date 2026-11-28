@@ -1,0 +1,18 @@
+navVisible: true
+heroEyebrow: Family
+sessionSteps:
+  - number: '01'
+    title: Before
+  - number: '02'
+    title: The Session
+  - number: '03'
+    title: After
+travelSession:
+  show: false
+faq:
+  - question: What if my kids won't cooperate?
+  - question: What should we wear?
+  - question: Can grandparents or the dog join?
+  - question: What happens if it rains?
+  - question: How long until we get our photos?
+  - question: Do you offer prints?

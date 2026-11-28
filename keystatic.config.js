@@ -186,6 +186,89 @@ export default config({
       },
     }),
 
+    familyPage: singleton({
+      label: 'Family',
+      path: 'content/pages/family',
+      schema: {
+        navVisible:      fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
+        metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Knoxville Family Photographer — Michael Hutcheon". Leave blank for "Family — Michael Hutcheon".' }),
+        metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Family sessions and mini-sessions, price from.' }),
+
+        heroImage:    img('Hero Photo', 'family'),
+        heroEyebrow:  fields.text({ label: 'Hero Eyebrow', description: 'e.g. Family' }),
+        heroTitle:    fields.text({ label: 'Hero Title', description: 'Same heading as the homepage Family door.' }),
+        heroSub:      fields.text({ label: 'Hero Tagline', description: 'Same tagline as the homepage Family door.' }),
+        heroLocation: fields.text({ label: 'Hero Location Tag', description: '"Place | Region", from the hero photo.' }),
+
+        highlights: highlightsArray('family'),
+
+        introText: fields.text({ label: 'Intro Paragraph', multiline: true, description: '2–4 sentences: what a session is like for parents and kids, why you do this, what they keep.' }),
+        introSig:  fields.text({ label: 'Intro Signature', description: 'Optional, e.g. Michael' }),
+
+        sessionEyebrow: fields.text({ label: 'How a Session Works — Eyebrow' }),
+        sessionTitle:   fields.text({ label: 'How a Session Works — Title' }),
+        sessionSteps: fields.array(
+          fields.object({
+            number: fields.text({ label: 'Step Number (e.g. 01)' }),
+            title:  fields.text({ label: 'Step Title' }),
+            text:   fields.text({ label: 'Step Text', multiline: true }),
+          }),
+          { label: 'How a Session Works — Steps', description: 'Before / The Session / After', itemLabel: props => props.fields.title.value || 'Step' },
+        ),
+
+        packagesEyebrow:   fields.text({ label: 'Packages — Eyebrow' }),
+        packagesStatement: fields.text({ label: 'Packages — Intro Statement', multiline: true, description: 'Optional.' }),
+
+        miniSession: fields.object({
+          name:        fields.text({ label: 'Name' }),
+          price:       fields.text({ label: 'Price (e.g. $250)' }),
+          description: fields.text({ label: 'Description', multiline: true, description: 'Optional.' }),
+          features:    fields.text({ label: 'Features (one per line)', multiline: true }),
+          datesNote:   fields.text({ label: 'When dates run', description: 'One line, e.g. seasonal, limited slots.' }),
+          bookingUrl:  fields.url({ label: 'Pixieset booking page URL', description: 'Leave blank to send people to the contact form instead.' }),
+          buttonLabel: fields.text({ label: 'Button Text', description: 'Leave blank for "Book a slot".' }),
+        }, { label: 'Card A: Mini-session' }),
+
+        familySession: fields.object({
+          name:        fields.text({ label: 'Name' }),
+          price:       fields.text({ label: 'Price' }),
+          description: fields.text({ label: 'Description', multiline: true, description: 'Optional.' }),
+          features:    fields.text({ label: 'Features (one per line)', multiline: true }),
+          buttonLabel: fields.text({ label: 'Button Text', description: 'Leave blank for "Enquire".' }),
+        }, { label: 'Card B: Family session' }),
+
+        travelSession: fields.object({
+          show:        fields.checkbox({ label: 'Show this card', defaultValue: false }),
+          name:        fields.text({ label: 'Name' }),
+          price:       fields.text({ label: 'Price' }),
+          description: fields.text({ label: 'Description', multiline: true }),
+          features:    fields.text({ label: 'Features (one per line)', multiline: true }),
+          buttonLabel: fields.text({ label: 'Button Text', description: 'Leave blank for "Enquire".' }),
+        }, { label: 'Card C (optional): Travel mini-session', description: 'Hidden until "Show this card" is ticked.' }),
+
+        alwaysIncluded: fields.array(fields.text({ label: 'Item' }), { label: 'Always Included Items' }),
+
+        testimonials: fields.array(
+          fields.relationship({ label: 'Testimonial', collection: 'testimonials' }),
+          { label: 'Testimonials', description: 'Pick 1–3. The section is hidden when empty.', validation: { length: { max: 3 } } },
+        ),
+
+        faqEyebrow: fields.text({ label: 'FAQ — Eyebrow' }),
+        faqTitle:   fields.text({ label: 'FAQ — Title' }),
+        faq: fields.array(
+          fields.object({
+            question: fields.text({ label: 'Question' }),
+            answer:   fields.text({ label: 'Answer', multiline: true, description: '1–3 sentences. A question with no answer is hidden on the live site.' }),
+          }),
+          { label: 'FAQ', itemLabel: props => props.fields.question.value || 'Question' },
+        ),
+
+        ctaEyebrow: fields.text({ label: 'CTA Eyebrow' }),
+        ctaTitle:   fields.text({ label: 'CTA Title', description: 'Wrap accent words in <em>…</em>.' }),
+        ctaSub:     fields.text({ label: 'CTA Subtitle' }),
+      },
+    }),
+
     adventuresPage: singleton({
       label: 'My Adventures',
       path: 'content/pages/adventures',
@@ -357,6 +440,29 @@ export default config({
   },
 
   collections: {
+
+    testimonials: collection({
+      label: 'Testimonials',
+      slugField: 'names',
+      path: 'content/testimonials/*',
+      schema: {
+        names:       fields.slug({ name: { label: 'Client first names', description: 'First names only, e.g. "Sarah & Tom".' } }),
+        sessionType: fields.select({
+          label: 'Session type',
+          options: [
+            { label: 'Elopement', value: 'elopement' },
+            { label: 'Engagement / couples', value: 'engagement' },
+            { label: 'Family session', value: 'family' },
+            { label: 'Mini-session', value: 'mini-session' },
+          ],
+          defaultValue: 'elopement',
+        }),
+        quote:      fields.text({ label: 'Quote', multiline: true, description: "The client's own words." }),
+        image:      img('Photo (optional)', 'testimonials'),
+        imageAlt:   fields.text({ label: 'Photo alt text' }),
+        permission: fields.checkbox({ label: 'I have written permission to publish this', defaultValue: false, description: 'Not shown on the site until ticked.' }),
+      },
+    }),
 
     adventures: collection({
       label: 'Adventures',

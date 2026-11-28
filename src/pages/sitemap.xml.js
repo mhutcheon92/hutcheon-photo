@@ -1,7 +1,7 @@
 // Generated at build time. Lists every public page; leaves out /404, /api and /keystatic.
 import { reader } from '../lib/reader.js';
 
-const STATIC_PAGES = ['/', '/elopements', '/adventures', '/about', '/contact', '/blog', '/privacy'];
+const STATIC_PAGES = ['/', '/elopements', '/family', '/adventures', '/about', '/contact', '/blog', '/privacy'];
 
 export async function GET({ site }) {
   const [adventures, posts] = await Promise.all([

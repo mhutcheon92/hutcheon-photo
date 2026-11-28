@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import ClosingCta from '../components/ClosingCta.astro';
+import SessionSteps from '../components/SessionSteps.astro';
+import PackageGrid from '../components/PackageGrid.astro';
+import IncludedList from '../components/IncludedList.astro';
 import { reader } from '../lib/reader.js';
 
 const page = await reader.singletons.elopementsPage.read();
@@ -107,25 +110,7 @@ const galleryImgs = page.galleryImages ?? [];
   <!-- ============================================================
        WHAT TO EXPECT
        ============================================================ -->
-  <section class="expect">
-    <div class="container">
-
-      <header class="expect__head reveal">
-        <p class="expect__eyebrow">{page.expectEyebrow}</p>
-        <h2 class="expect__title">{page.expectTitle}</h2>
-      </header>
-
-      <div class="expect__grid">
-        {page.expectSteps.map((step, i) => (
-          <article class="expect-step reveal" data-delay={i + 1}>
-            <span class="expect-step__num">{step.number}</span>
-            <h3 class="expect-step__title">{step.title}</h3>
-            <p>{step.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <SessionSteps eyebrow={page.expectEyebrow} title={page.expectTitle} steps={page.expectSteps} />
 
   <hr class="section-rule" />
 
@@ -145,43 +130,18 @@ const galleryImgs = page.galleryImages ?? [];
   <!-- ============================================================
        PACKAGES
        ============================================================ -->
-  <section class="packages">
-    <div class="container">
-    <div class="packages__grid">
-      {pricing.packages.map((pkg, i) => (
-        <div class={`package${pkg.featured ? ' package--featured' : ''} reveal`} data-delay={i}>
-          <div class="package__head">
-            <p class="package__name">{pkg.name}</p>
-            <p class="package__price">{pkg.price}</p>
-          </div>
-          <p class="package__desc">{pkg.description}</p>
-          <ul class="package__list">
-            {(pkg.features ?? '').split('\n').filter(f => f.trim()).map(f => <li>{f.trim()}</li>)}
-          </ul>
-          <a href="/contact?type=elopement" class="package__cta">Enquire →</a>
-        </div>
-      ))}
-    </div>
-    </div>
-  </section>
+  <PackageGrid packages={(pricing.packages ?? []).map((pkg) => ({
+    ...pkg,
+    ctaLabel: 'Enquire',
+    href: '/contact?type=elopement',
+  }))} />
 
   <hr class="section-rule" />
 
   <!-- ============================================================
        ALWAYS INCLUDED
        ============================================================ -->
-  <section class="inclusions">
-    <div class="container">
-      <div class="inclusions__inner reveal">
-        <div class="inclusions__label">
-          <p class="inclusions__eyebrow">Always Included</p>
-        </div>
-        <ul class="inclusions__list">
-          {pricing.alwaysIncluded.map(item => <li>{item}</li>)}
-        </ul>
-      </div>
-    </div>
-  </section>
+  <IncludedList label="Always Included" items={pricing.alwaysIncluded ?? []} />
 
   <hr class="section-rule" />
 
@@ -431,64 +391,6 @@ const galleryImgs = page.galleryImages ?? [];
   }
 }
 
-/* ── What to Expect ───────────────────────────────────────── */
-.expect { padding-block: var(--space-xl); }
-
-.expect__head { margin-bottom: var(--space-lg); }
-
-.expect__eyebrow {
-  font-size: var(--eyebrow-size);
-  letter-spacing: var(--eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1rem;
-}
-
-.expect__title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--text-primary);
-}
-
-.expect__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4rem;
-  align-items: start;
-}
-
-.expect-step__num {
-  display: block;
-  font-size: 1.125rem;
-  letter-spacing: 0.2em;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-}
-
-.expect-step__title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-  color: var(--text-primary);
-  margin-bottom: 1rem;
-  font-style: italic;
-}
-
-.expect-step p {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-}
-
-@media (max-width: 768px) {
-  .expect__grid {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-  }
-}
-
 /* ── Intro ────────────────────────────────────────────────── */
 .pricing-intro {
   padding-block: var(--space-xl);
@@ -516,160 +418,6 @@ const galleryImgs = page.galleryImages ?? [];
   font-size: var(--body-size);
   line-height: var(--body-leading);
   color: var(--text-secondary);
-}
-
-/* ── Packages ─────────────────────────────────────────────── */
-.packages {
-  padding-block: var(--space-xl);
-}
-
-.packages__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--bg);
-}
-
-.package {
-  background: var(--bg);
-  padding: 2.5rem 2.75rem 2.75rem;
-  display: flex;
-  flex-direction: column;
-}
-
-.package--featured {
-  background: var(--surface);
-}
-
-.package__head {
-  margin-bottom: 1.5rem;
-}
-
-.package__name {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  font-weight: 300;
-  color: var(--text-primary);
-  margin-bottom: 0.35rem;
-}
-
-.package__price {
-  font-size: 1.125rem;
-  letter-spacing: 0.15em;
-  color: var(--accent);
-}
-
-.package__desc {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.75rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.package__list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-  flex: 1;
-}
-
-.package__list li {
-  font-size: 0.875rem;
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-  padding-left: 1rem;
-  position: relative;
-}
-.package__list li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  color: var(--text-dim);
-  font-size: 0.7rem;
-}
-
-.package__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-top: auto;
-  transition: color var(--t-fast);
-}
-.package__cta:hover { color: var(--accent); }
-
-@media (max-width: 900px) {
-  .packages__grid {
-    grid-template-columns: 1fr;
-    background: var(--bg);
-    gap: var(--space-md);
-  }
-  .package {
-    border: 1px solid var(--border);
-  }
-  .package--featured {
-    border-color: var(--accent);
-  }
-}
-
-/* ── Always Included ──────────────────────────────────────── */
-.inclusions {
-  padding-block: var(--space-xl);
-}
-
-.inclusions__inner {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  gap: 5rem;
-  align-items: start;
-}
-
-.inclusions__eyebrow {
-  font-size: var(--eyebrow-size);
-  letter-spacing: var(--eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--accent);
-  padding-top: 0.3rem;
-}
-
-.inclusions__list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.inclusions__list li {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--border);
-  padding-left: 1rem;
-  position: relative;
-}
-.inclusions__list li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  color: var(--text-dim);
-  font-size: 0.7rem;
-}
-.inclusions__list li:first-child {
-  border-top: 1px solid var(--border);
-}
-
-@media (max-width: 768px) {
-  .inclusions__inner {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
 }
 
 /* ── Add-ons ──────────────────────────────────────────────── */

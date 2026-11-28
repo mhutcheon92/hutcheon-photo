@@ -1,0 +1,100 @@
+---
+/**
+ * 1–3 client testimonials picked by slug from the Testimonials collection.
+ * Only entries with a quote AND the "written permission" box ticked are shown.
+ * Renders nothing when none qualify.
+ */
+import { reader } from '../lib/reader.js';
+
+const { slugs = [], eyebrow } = Astro.props;
+const TYPE_LABELS = {
+  elopement: 'Elopement',
+  engagement: 'Engagement',
+  family: 'Family session',
+  'mini-session': 'Mini-session',
+};
+
+const entries = (
+  await Promise.all(
+    [...new Set(slugs.filter(Boolean))].slice(0, 3).map(async (slug) => {
+      const t = await reader.collections.testimonials.read(slug);
+      return t ? { slug, ...t } : null;
+    }),
+  )
+).filter((t) => t && t.permission && t.quote?.trim());
+---
+{entries.length > 0 && (
+  <section class="testimonials">
+    <div class="container">
+      {eyebrow && <p class="testimonials__eyebrow reveal">{eyebrow}</p>}
+      <div class:list={['testimonials__grid', `testimonials__grid--${entries.length}`]}>
+        {entries.map((t, i) => (
+          <figure class="testimonial reveal" data-delay={i + 1}>
+            {t.image?.src && (
+              <img class="testimonial__img" src={t.image.src} alt={t.imageAlt ?? ''} loading="lazy"
+                style={`object-position: ${t.image.focal ?? 'center'};`} />
+            )}
+            <blockquote class="testimonial__quote">
+              {t.quote.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+            </blockquote>
+            <figcaption class="testimonial__by">
+              <span class="testimonial__names">{t.names}</span>
+              {TYPE_LABELS[t.sessionType] && <span class="testimonial__type">{TYPE_LABELS[t.sessionType]}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+.testimonials { padding-block: var(--space-xl); }
+.testimonials__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--space-md);
+}
+.testimonials__grid {
+  display: grid;
+  gap: 4rem;
+}
+.testimonials__grid--2 { grid-template-columns: repeat(2, 1fr); }
+.testimonials__grid--3 { grid-template-columns: repeat(3, 1fr); }
+.testimonials__grid--1 .testimonial { max-width: 720px; }
+.testimonial { margin: 0; }
+.testimonial__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: 1.5rem;
+}
+.testimonial__quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.testimonial__quote p + p { margin-top: 0.75rem; }
+.testimonial__by {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.testimonial__names { color: var(--text-secondary); }
+.testimonial__type { color: var(--text-dim); }
+@media (max-width: 900px) {
+  .testimonials__grid--2,
+  .testimonials__grid--3 { grid-template-columns: 1fr; gap: 3rem; }
+}
+</style>

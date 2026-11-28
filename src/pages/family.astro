@@ -1,0 +1,304 @@
+---
+// Family sessions. Mirrors /elopements (spec v2, section 5) using the same shared blocks.
+import Base from '../layouts/Base.astro';
+import HighlightsFilmstrip from '../components/HighlightsFilmstrip.astro';
+import SessionSteps from '../components/SessionSteps.astro';
+import PackageGrid from '../components/PackageGrid.astro';
+import IncludedList from '../components/IncludedList.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import CopySlot from '../components/CopySlot.astro';
+import { reader } from '../lib/reader.js';
+
+const page = (await reader.singletons.familyPage.read()) ?? {};
+
+const heroBg = (img) => img?.src
+  ? `background: linear-gradient(to bottom, rgba(14,14,13,0.15) 0%, rgba(14,14,13,0.08) 40%, rgba(14,14,13,0.55) 80%, rgba(14,14,13,0.92) 100%), url('${img.src}') ${img.focal ?? 'center'}/cover no-repeat;`
+  : undefined;
+
+const mini = page.miniSession ?? {};
+const fam = page.familySession ?? {};
+const travel = page.travelSession ?? {};
+
+const packages = [
+  {
+    id: 'mini-sessions',
+    name: mini.name,
+    price: mini.price,
+    description: mini.description,
+    features: mini.features,
+    note: mini.datesNote,
+    ctaLabel: mini.buttonLabel || 'Book a slot',
+    href: mini.bookingUrl || '/contact?type=mini-session',
+    external: Boolean(mini.bookingUrl),
+  },
+  {
+    name: fam.name,
+    price: fam.price,
+    description: fam.description,
+    features: fam.features,
+    ctaLabel: fam.buttonLabel || 'Enquire',
+    href: '/contact?type=family',
+  },
+  ...(travel.show
+    ? [{
+        name: travel.name,
+        price: travel.price,
+        description: travel.description,
+        features: travel.features,
+        ctaLabel: travel.buttonLabel || 'Enquire',
+        href: '/contact?type=family',
+      }]
+    : []),
+];
+---
+
+<Base
+  title={page.metaTitle || 'Family — Michael Hutcheon'}
+  description={page.metaDescription || undefined}
+  activePage="family"
+>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero__image" style={heroBg(page.heroImage)} aria-hidden="true"></div>
+    {page.heroLocation && <p class="hero__location">{page.heroLocation}</p>}
+    <div class="hero__content">
+      {page.heroEyebrow && <p class="hero__eyebrow">{page.heroEyebrow}</p>}
+      {page.heroTitle
+        ? <h1 class="hero__title">{page.heroTitle}</h1>
+        : <><h1 class="sr-only">Family</h1><CopySlot label="Hero title (same as the homepage Family door)" /></>}
+      {page.heroSub ? <p class="hero__sub">{page.heroSub}</p> : <CopySlot label="Hero tagline (same as the homepage Family door)" />}
+    </div>
+  </section>
+
+  <HighlightsFilmstrip items={page.highlights ?? []} />
+
+  <!-- ============================================================
+       INTRO
+       ============================================================ -->
+  <section class="intro">
+    <div class="container">
+      <div class="intro__inner reveal">
+        <div class="intro__meta">
+          <p class="intro__eyebrow">Family</p>
+        </div>
+        <div class="intro__copy">
+          {page.introText
+            ? <p class="intro__text">{page.introText}</p>
+            : <CopySlot label="Intro, 2–4 sentences" />}
+          {page.introSig && <p class="intro__sig">&mdash; {page.introSig}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOW A SESSION WORKS
+       ============================================================ -->
+  <SessionSteps
+    eyebrow={page.sessionEyebrow}
+    title={page.sessionTitle}
+    steps={page.sessionSteps ?? []}
+    placeholder="Before / The Session / After"
+  />
+
+  <hr class="section-rule" />
+
+  <!-- ============================================================
+       PACKAGES
+       ============================================================ -->
+  <section class="pricing-intro" id="packages">
+    <div class="container">
+      <div class="pricing-intro__inner reveal">
+        {page.packagesEyebrow
+          ? <p class="pricing-intro__eyebrow">{page.packagesEyebrow}</p>
+          : <CopySlot label="Packages eyebrow" />}
+        {page.packagesStatement && <p class="pricing-intro__statement">{page.packagesStatement}</p>}
+      </div>
+    </div>
+  </section>
+
+  <PackageGrid packages={packages} />
+
+  <hr class="section-rule" />
+
+  <IncludedList label="Always Included" items={page.alwaysIncluded ?? []} />
+
+  <Testimonials slugs={page.testimonials ?? []} />
+
+  <hr class="section-rule" />
+
+  <Faq eyebrow={page.faqEyebrow} title={page.faqTitle} items={page.faq ?? []} />
+
+  <hr class="section-rule" />
+
+  <ClosingCta
+    eyebrow={page.ctaEyebrow}
+    title={page.ctaTitle}
+    sub={page.ctaSub}
+    href="/contact?type=family"
+  />
+
+</Base>
+
+<style>
+/* ── Hero (same treatment as Contact / About) ─────────────── */
+.hero {
+  position: relative;
+  height: 65vh;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.hero__image {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom,
+      rgba(14,14,13,0.15) 0%,
+      rgba(14,14,13,0.08) 40%,
+      rgba(14,14,13,0.55) 80%,
+      rgba(14,14,13,0.92) 100%
+    ),
+    linear-gradient(160deg, #181814 0%, #221e18 30%, #2a2820 55%, #1c1a14 75%, #101008 100%);
+}
+
+.hero__location {
+  position: absolute;
+  bottom: 2rem;
+  right: var(--gutter);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  z-index: 2;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  padding-right: var(--gutter);
+  padding-bottom: 3rem;
+  padding-left: max(var(--gutter), calc((100vw - var(--max-w)) / 2 + var(--gutter)));
+  max-width: calc(var(--max-w) + var(--gutter));
+}
+
+.hero__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 3rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.hero__sub {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.hero__content :global(.copy-slot) {
+  margin-top: 0.75rem;
+  max-width: 520px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .hero__location { display: none; }
+}
+
+/* ── Intro (same as Elopements) ───────────────────────────── */
+.intro { padding-block: var(--space-xl); }
+.intro__inner {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.intro__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 0.6rem;
+}
+.intro__text {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+.intro__sig {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+}
+@media (max-width: 768px) {
+  .intro__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* ── Packages intro (same as Elopements) ──────────────────── */
+.pricing-intro {
+  padding-block: var(--space-xl) 0;
+  scroll-margin-top: 4rem;
+}
+.pricing-intro__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+.pricing-intro__statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--text-primary);
+  max-width: 760px;
+}
+</style>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  if (els.length) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    els.forEach((el) => obs.observe(el));
+  }
+</script>

@@ -1,0 +1,117 @@
+---
+/**
+ * FAQ accordion (native <details>, no script). items: [{ question, answer }]
+ * On the live site, questions without answers are left out; on previews they show a [COPY] marker.
+ * Also emits FAQPage structured data for the answered questions.
+ */
+import CopySlot from './CopySlot.astro';
+import { showCopySlots } from '../lib/copy-slot.js';
+
+const { eyebrow, title, items = [] } = Astro.props;
+const answered = items.filter((i) => i?.question?.trim() && i?.answer?.trim());
+const visible = showCopySlots ? items.filter((i) => i?.question?.trim()) : answered;
+
+const schema = answered.length
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: answered.map((i) => ({
+        '@type': 'Question',
+        name: i.question.trim(),
+        acceptedAnswer: { '@type': 'Answer', text: i.answer.trim() },
+      })),
+    })
+  : '';
+---
+{visible.length > 0 && (
+  <section class="faq">
+    <div class="container">
+      <div class="faq__inner">
+        <header class="faq__head reveal">
+          {eyebrow && <p class="faq__eyebrow">{eyebrow}</p>}
+          {title ? <h2 class="faq__title">{title}</h2> : <CopySlot label="FAQ title" />}
+        </header>
+        <div class="faq__list reveal">
+          {visible.map((item) => (
+            <details class="faq__item">
+              <summary class="faq__q">{item.question}</summary>
+              {item.answer?.trim()
+                ? <div class="faq__a">{item.answer.split(/\n\s*\n/).map((p) => <p>{p}</p>)}</div>
+                : <div class="faq__a"><CopySlot label="Answer, 1–3 sentences" /></div>}
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+    {schema && <script type="application/ld+json" set:html={schema} />}
+  </section>
+)}
+
+<style>
+.faq { padding-block: var(--space-xl); }
+.faq__inner {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+.faq__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  padding-top: 0.3rem;
+}
+.faq__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+.faq__list { border-top: 1px solid var(--border); }
+.faq__item { border-bottom: 1px solid var(--border); }
+.faq__q {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.1rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-weight: 400;
+  color: var(--text-primary);
+  transition: color var(--t-fast);
+}
+.faq__q::-webkit-details-marker { display: none; }
+.faq__q::after {
+  content: '+';
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 1.1rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.faq__item[open] .faq__q::after { content: '–'; }
+.faq__q:hover { color: var(--accent); }
+.faq__q:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+.faq__a {
+  padding: 0 0 1.25rem;
+  max-width: 640px;
+}
+.faq__a p {
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+}
+.faq__a p + p { margin-top: 0.75rem; }
+@media (max-width: 768px) {
+  .faq__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+</style>

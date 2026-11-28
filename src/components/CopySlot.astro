@@ -1,0 +1,30 @@
+---
+/**
+ * Marks an empty copy slot. Visible on the dev server and previews only (see src/lib/copy-slot.js).
+ * <CopySlot label="Intro paragraph" />  or  <CopySlot label="Hero title" inline />
+ */
+import { showCopySlots } from '../lib/copy-slot.js';
+const { label, inline = false } = Astro.props;
+const Tag = inline ? 'span' : 'p';
+---
+{showCopySlots && <Tag class:list={['copy-slot', { 'copy-slot--inline': inline }]}>[COPY] {label}</Tag>}
+
+<style>
+.copy-slot {
+  display: block;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--accent);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.4;
+  color: var(--accent);
+}
+.copy-slot--inline {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+}
+</style>

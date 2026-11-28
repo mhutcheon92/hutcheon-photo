@@ -4,10 +4,10 @@ import { reader } from '../lib/reader.js';
 
 const page = (await reader.singletons.notFoundPage.read()) ?? {};
 
-// Add { href: '/family', label: 'Family' } once the Family page exists (spec v2, section 11).
 const links = [
   { href: '/', label: 'Home' },
   { href: '/elopements', label: 'Elopements' },
+  { href: '/family', label: 'Family' },
   { href: '/contact', label: 'Contact' },
 ];
 

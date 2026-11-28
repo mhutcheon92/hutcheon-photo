@@ -1,0 +1,80 @@
+---
+/**
+ * Three-column steps block: "What to Expect" on Elopements, "How a Session Works" on Family.
+ * steps: [{ number, title, text }]
+ */
+import CopySlot from './CopySlot.astro';
+const { eyebrow, title, steps = [], placeholder = 'Steps' } = Astro.props;
+const filled = steps.filter((s) => s?.title || s?.text);
+---
+<section class="expect">
+  <div class="container">
+    <header class="expect__head reveal">
+      {eyebrow ? <p class="expect__eyebrow">{eyebrow}</p> : <CopySlot label="Section eyebrow" />}
+      {title ? <h2 class="expect__title">{title}</h2> : <CopySlot label="Section title" />}
+    </header>
+
+    {filled.length > 0 ? (
+      <div class="expect__grid">
+        {filled.map((step, i) => (
+          <article class="expect-step reveal" data-delay={i + 1}>
+            {step.number && <span class="expect-step__num">{step.number}</span>}
+            <h3 class="expect-step__title">{step.title}</h3>
+            {step.text ? <p>{step.text}</p> : <CopySlot label={`${step.title} text`} />}
+          </article>
+        ))}
+      </div>
+    ) : <CopySlot label={placeholder} />}
+  </div>
+</section>
+
+<style>
+.expect { padding-block: var(--space-xl); }
+.expect__head { margin-bottom: var(--space-lg); }
+.expect__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.expect__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+.expect__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4rem;
+  align-items: start;
+}
+.expect-step__num {
+  display: block;
+  font-size: 1.125rem;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+.expect-step__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+.expect-step p {
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+}
+@media (max-width: 768px) {
+  .expect__grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+</style>

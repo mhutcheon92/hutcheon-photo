@@ -1,0 +1,69 @@
+---
+/** Label-left, list-right block: "Always Included" on Elopements and Family. */
+import CopySlot from './CopySlot.astro';
+const { label = 'Always Included', items = [] } = Astro.props;
+const filled = items.filter((x) => x && String(x).trim());
+---
+<section class="inclusions">
+  <div class="container">
+    <div class="inclusions__inner reveal">
+      <div class="inclusions__label">
+        <p class="inclusions__eyebrow">{label}</p>
+      </div>
+      {filled.length > 0 ? (
+        <ul class="inclusions__list">
+          {filled.map((item) => <li>{item}</li>)}
+        </ul>
+      ) : <CopySlot label={`${label} items`} />}
+    </div>
+  </div>
+</section>
+
+<style>
+.inclusions {
+  padding-block: var(--space-xl);
+}
+.inclusions__inner {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+.inclusions__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 0.3rem;
+}
+.inclusions__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.inclusions__list li {
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+  padding-left: 1rem;
+  position: relative;
+}
+.inclusions__list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+}
+.inclusions__list li:first-child {
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 768px) {
+  .inclusions__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+</style>
