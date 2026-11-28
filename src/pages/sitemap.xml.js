@@ -1,5 +1,6 @@
 // Generated at build time. Lists every public page; leaves out /404, /api and /keystatic.
 import { reader } from '../lib/reader.js';
+import { getOrderedStories } from '../lib/adventures.js';
 
 const STATIC_PAGES = ['/', '/elopements', '/family', '/adventures', '/about', '/contact', '/blog', '/privacy'];
 
@@ -11,7 +12,7 @@ async function hiddenPages() {
 
 export async function GET({ site }) {
   const [adventures, posts, hidden] = await Promise.all([
-    reader.collections.adventures.list(),
+    getOrderedStories().then((stories) => stories.map((s) => s.slug)),
     reader.collections.blogPosts.list(),
     hiddenPages(),
   ]);

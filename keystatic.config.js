@@ -52,6 +52,7 @@ const galleryArray = (label, dir) => fields.array(
       defaultValue: 'portrait',
     }),
     title: fields.text({ label: 'Image Title (optional)' }),
+    alt: fields.text({ label: 'Alt text', description: 'Describe the photo for screen readers, e.g. "Two hikers on a ridge at sunrise". Leave blank to use the title, then the page title.' }),
   }),
   {
     label,
@@ -521,6 +522,7 @@ export default config({
       path: 'content/adventures/*',
       schema: {
         title:     fields.slug({ name: { label: 'Title' } }),
+        published: fields.checkbox({ label: 'Published', defaultValue: true, description: 'Untick to keep a Story as a draft: no page, and left out of My Adventures, Previous / Next and the sitemap.' }),
         eyebrow:   fields.text({ label: 'Eyebrow (location & date)' }),
         sub:       fields.text({ label: 'Caption', multiline: true }),
         gradient:  fields.text({ label: 'Placeholder gradient (CSS string)' }),

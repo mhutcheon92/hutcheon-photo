@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import HighlightsFilmstrip from '../../components/HighlightsFilmstrip.astro';
-import { getOrderedStories } from '../../lib/adventures.js';
+import ClosingCta from '../../components/ClosingCta.astro';
+import { reader } from '../../lib/reader.js';
+import { getOrderedStories, galleryAlt } from '../../lib/adventures.js';
 
 export async function getStaticPaths() {
   const stories = await getOrderedStories();
@@ -17,6 +19,8 @@ export async function getStaticPaths() {
 }
 
 const { story, prev, next } = Astro.props;
+// Closing band uses the My Adventures page's CTA text (Keystatic → My Adventures).
+const listPage = await reader.singletons.adventuresPage.read();
 const OVERLAY = 'linear-gradient(to bottom, rgba(14,14,13,0.15) 0%, rgba(14,14,13,0.05) 40%, rgba(14,14,13,0.60) 80%, rgba(14,14,13,0.95) 100%)';
 const heroBg = story.image?.src
   ? `background: ${OVERLAY}, url('${story.image.src}') ${story.image.focal ?? 'center'}/cover no-repeat;`
@@ -71,8 +75,10 @@ const heroBg = story.image?.src
             <div class="g-img"
               data-lightbox-src={item.src}
               data-lightbox-title={item.title ?? ''}
+              data-lightbox-alt={galleryAlt(item, story.title, i)}
+              role="img"
               style={`order: ${i}; background-image: url('${item.src}'); background-size: cover; background-position: ${item.focal ?? 'center'}; aspect-ratio: ${item.orientation === 'landscape' ? '4/3' : '3/4'};`}
-              aria-label="Story photo"></div>
+              aria-label={galleryAlt(item, story.title, i)}></div>
           ) : null)}
         </div>
         <div class="gallery__col">
@@ -80,8 +86,10 @@ const heroBg = story.image?.src
             <div class="g-img"
               data-lightbox-src={item.src}
               data-lightbox-title={item.title ?? ''}
+              data-lightbox-alt={galleryAlt(item, story.title, i)}
+              role="img"
               style={`order: ${i}; background-image: url('${item.src}'); background-size: cover; background-position: ${item.focal ?? 'center'}; aspect-ratio: ${item.orientation === 'landscape' ? '4/3' : '3/4'};`}
-              aria-label="Story photo"></div>
+              aria-label={galleryAlt(item, story.title, i)}></div>
           ) : null)}
         </div>
       </div>
@@ -117,6 +125,10 @@ const heroBg = story.image?.src
       </div>
     </div>
   </nav>
+
+  <hr class="section-rule" />
+
+  <ClosingCta eyebrow={listPage?.ctaEyebrow} title={listPage?.ctaTitle} sub={listPage?.ctaSub} />
 
 </Base>
 

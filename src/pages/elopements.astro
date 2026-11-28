@@ -8,6 +8,7 @@ import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import CopySlot from '../components/CopySlot.astro';
 import { reader } from '../lib/reader.js';
+import { galleryAlt } from '../lib/adventures.js';
 
 const page = await reader.singletons.elopementsPage.read();
 const pricing = await reader.singletons.pricingPage.read();
@@ -95,8 +96,10 @@ const hasEngagement = Boolean(page.engagementTitle?.trim() && page.engagementTex
             <div class="g-img"
               data-lightbox-src={item.src}
               data-lightbox-title={item.title ?? ''}
+              data-lightbox-alt={galleryAlt(item, 'Elopement', i)}
+              role="img"
               style={`order: ${i}; background-image: url('${item.src}'); background-size: cover; background-position: ${item.focal ?? 'center'}; aspect-ratio: ${item.orientation === 'landscape' ? '4/3' : '3/4'};`}
-              aria-label="Elopement photo"></div>
+              aria-label={galleryAlt(item, 'Elopement', i)}></div>
           ) : null)}
         </div>
         <div class="gallery__col">
@@ -104,8 +107,10 @@ const hasEngagement = Boolean(page.engagementTitle?.trim() && page.engagementTex
             <div class="g-img"
               data-lightbox-src={item.src}
               data-lightbox-title={item.title ?? ''}
+              data-lightbox-alt={galleryAlt(item, 'Elopement', i)}
+              role="img"
               style={`order: ${i}; background-image: url('${item.src}'); background-size: cover; background-position: ${item.focal ?? 'center'}; aspect-ratio: ${item.orientation === 'landscape' ? '4/3' : '3/4'};`}
-              aria-label="Elopement photo"></div>
+              aria-label={galleryAlt(item, 'Elopement', i)}></div>
           ) : null)}
         </div>
       </div>

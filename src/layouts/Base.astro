@@ -211,7 +211,7 @@ const showDesignPanel = import.meta.env.DEV || process.env.VERCEL_ENV === 'previ
       function open(clickedEl) {
         const allImgs = Array.from(document.querySelectorAll('.g-img'));
         openWith(
-          allImgs.map(el => ({ src: el.dataset.lightboxSrc, title: el.dataset.lightboxTitle || '' })),
+          allImgs.map(el => ({ src: el.dataset.lightboxSrc, title: el.dataset.lightboxTitle || '', alt: el.dataset.lightboxAlt || '' })),
           allImgs.indexOf(clickedEl),
         );
       }
