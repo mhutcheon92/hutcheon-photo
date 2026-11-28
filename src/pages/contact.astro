@@ -6,6 +6,16 @@ const page = await reader.singletons.contactPage.read();
 const heroBg = (img) => img?.src
   ? `background: linear-gradient(to bottom, rgba(14,14,13,0.15) 0%, rgba(14,14,13,0.08) 40%, rgba(14,14,13,0.55) 80%, rgba(14,14,13,0.92) 100%), url('${img.src}') ${img.focal ?? 'center'}/cover no-repeat;`
   : undefined;
+
+// Values must match TYPES in src/pages/api/contact.js. Links use /contact?type=<value>.
+const sessionTypes = [
+  ['elopement', 'Elopement'],
+  ['engagement', 'Engagement / couples session'],
+  ['family', 'Family session'],
+  ['mini-session', 'Mini-session'],
+  ['other', 'Something else'],
+];
+const referralOptions = ['Friend / referral', 'Google', 'Instagram', 'Google Maps', 'Other'];
 ---
 
 <Base
@@ -33,7 +43,7 @@ const heroBg = (img) => img?.src
   <section class="contact-section">
     <div class="container">
 
-      <form class="contact-form reveal" id="contact-form" novalidate>
+      <form class="contact-form reveal" id="contact-form" action="/api/contact" method="post" novalidate>
 
         <div class="form-row form-row--half">
           <div class="form-field">
@@ -57,6 +67,16 @@ const heroBg = (img) => img?.src
               autocomplete="email"
               required
             />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="type">{page.formTypeLabel || 'What are you planning?'}</label>
+            <select class="form-input form-select" id="type" name="type" required>
+              <option value="" disabled selected>Choose one</option>
+              {sessionTypes.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
           </div>
         </div>
 
@@ -85,14 +105,24 @@ const heroBg = (img) => img?.src
 
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label" for="referral">{page.formReferralLabel || 'How did you hear about me?'}</label>
+            <label class="form-label" for="who">{page.formWhoLabel || "Who's coming?"}</label>
             <input
               class="form-input"
               type="text"
-              id="referral"
-              name="referral"
-              placeholder="e.g. a friend, Instagram, Google"
+              id="who"
+              name="who"
+              placeholder={page.formWhoHelper || undefined}
             />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="referral">{page.formReferralLabel || 'How did you hear about me?'}</label>
+            <select class="form-input form-select" id="referral" name="referral">
+              <option value="" selected>Choose one</option>
+              {referralOptions.map((label) => <option value={label}>{label}</option>)}
+            </select>
           </div>
         </div>
 
@@ -110,8 +140,24 @@ const heroBg = (img) => img?.src
           </div>
         </div>
 
+        <!-- Honeypot: hidden from people, filled in by bots -->
+        <div class="form-hp" aria-hidden="true">
+          <label for="company">Company</label>
+          <input type="text" id="company" name="company" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="form-actions">
           <button class="btn-submit" type="submit">{page.formSubmitButton || 'Submit'}</button>
+          {page.formConsent && (
+            <p class="form-consent">{page.formConsent} <a href="/privacy">Privacy</a></p>
+          )}
+        </div>
+
+        <div class="form-error" id="contact-error" role="alert" hidden>
+          <p>{page.errorMessage || 'Something went wrong sending that.'}</p>
+          {page.publicEmail && (
+            <p>Email me instead: <a href={`mailto:${page.publicEmail}`}>{page.publicEmail}</a></p>
+          )}
         </div>
 
       </form>
@@ -279,8 +325,66 @@ const heroBg = (img) => img?.src
   min-height: 120px;
 }
 
+.form-select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 1.5rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 9px) 55%, calc(100% - 4px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.form-select option {
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+.form-input[aria-invalid="true"] {
+  border-bottom-color: #c86e6e;
+}
+
+.form-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .form-actions {
   padding-top: 0.5rem;
+}
+
+.form-consent {
+  margin-top: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.form-consent a,
+.form-error a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-consent a:hover,
+.form-error a:hover { color: var(--accent); }
+
+.form-error {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  border-left: 2px solid #c86e6e;
+  padding-left: 1rem;
+}
+.form-error[hidden] { display: none; }
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .btn-submit {
@@ -353,10 +457,59 @@ const heroBg = (img) => img?.src
 
   const form = document.getElementById('contact-form');
   const thanks = document.getElementById('contact-thanks');
+  const errorBox = document.getElementById('contact-error');
+  const params = new URLSearchParams(location.search);
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
+  const showThanks = () => {
     form.style.display = 'none';
     thanks?.classList.add('is-visible');
-  });
+  };
+
+  if (form) {
+    // Pre-select "What are you planning?" from /contact?type=<value>
+    const typeSelect = form.elements.namedItem('type');
+    const wanted = params.get('type');
+    if (wanted && [...typeSelect.options].some((o) => o.value === wanted)) typeSelect.value = wanted;
+
+    // No-JS fallback lands back here with ?sent=1 or ?error=1
+    if (params.get('sent')) showThanks();
+    if (params.get('error') && errorBox) errorBox.hidden = false;
+
+    const required = ['name', 'email', 'type'].map((n) => form.elements.namedItem(n));
+    const isValid = (el) => el.name === 'email'
+      ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())
+      : el.value.trim() !== '';
+    required.forEach((el) => el.addEventListener('input', () => {
+      if (isValid(el)) el.removeAttribute('aria-invalid');
+    }));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+
+      const invalid = required.filter((el) => !isValid(el));
+      required.forEach((el) => el.setAttribute('aria-invalid', String(invalid.includes(el))));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const button = form.querySelector('.btn-submit');
+      button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.ok) throw new Error(result.error || res.status);
+        showThanks();
+      } catch {
+        errorBox.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 </script>
