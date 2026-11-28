@@ -190,7 +190,7 @@ export default config({
       label: 'Family',
       path: 'content/pages/family',
       schema: {
-        navVisible:      fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
+        navVisible:      fields.checkbox({ label: 'Show in navigation', defaultValue: true, description: 'Untick to keep the page unlisted while you write it: hidden from the nav, footer, 404 page and sitemap, and asked not to appear in search.' }),
         metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Knoxville Family Photographer — Michael Hutcheon". Leave blank for "Family — Michael Hutcheon".' }),
         metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Family sessions and mini-sessions, price from.' }),
 

@@ -1,4 +1,4 @@
-navVisible: true
+navVisible: false
 heroEyebrow: Family
 sessionSteps:
   - number: '01'

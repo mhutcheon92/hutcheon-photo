@@ -3,11 +3,12 @@ import Base from '../layouts/Base.astro';
 import { reader } from '../lib/reader.js';
 
 const page = (await reader.singletons.notFoundPage.read()) ?? {};
+const family = await reader.singletons.familyPage.read();
 
 const links = [
   { href: '/', label: 'Home' },
   { href: '/elopements', label: 'Elopements' },
-  { href: '/family', label: 'Family' },
+  ...(family?.navVisible === false ? [] : [{ href: '/family', label: 'Family' }]),
   { href: '/contact', label: 'Contact' },
 ];
 

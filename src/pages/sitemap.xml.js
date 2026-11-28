@@ -3,14 +3,21 @@ import { reader } from '../lib/reader.js';
 
 const STATIC_PAGES = ['/', '/elopements', '/family', '/adventures', '/about', '/contact', '/blog', '/privacy'];
 
+// Pages hidden from the nav in Keystatic are left out of the sitemap too (and marked noindex on the page).
+async function hiddenPages() {
+  const family = await reader.singletons.familyPage.read();
+  return family?.navVisible === false ? ['/family'] : [];
+}
+
 export async function GET({ site }) {
-  const [adventures, posts] = await Promise.all([
+  const [adventures, posts, hidden] = await Promise.all([
     reader.collections.adventures.list(),
     reader.collections.blogPosts.list(),
+    hiddenPages(),
   ]);
 
   const paths = [
-    ...STATIC_PAGES,
+    ...STATIC_PAGES.filter((p) => !hidden.includes(p)),
     ...adventures.map((slug) => `/adventures/${slug}`),
     ...posts.map((slug) => `/blog/${slug}`),
   ];
