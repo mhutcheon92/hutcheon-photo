@@ -1,29 +1,34 @@
 navVisible: false
 metaTitle: Family Photographer in Knoxville, TN | Michael Hutcheon
 metaDescription: >-
-  Relaxed family photos in Knoxville and the Smoky Mountains. Mini-sessions
-  from $200 and longer family sessions, delivered to a private online gallery.
+  Relaxed family photos in Knoxville and the Smoky Mountains. Mini-sessions from
+  $200 and longer family sessions, delivered to a private online gallery.
+ogImage: {}
+heroImage:
+  focal: center
 heroEyebrow: Family
 heroTitle: Family Sessions
 heroSub: Relaxed family photos around Knoxville and the Smokies.
 heroLocation: Knoxville | East Tennessee
 introText: >-
   I have two young boys at home, so I know how family photos usually go.
-  Someone's hungry, someone's hiding behind a leg, and the best picture shows
-  up the second everyone stops trying. I photograph families the same way I
-  photograph a ridge before sunrise. I find good light, keep things easy and
-  wait for the moment. What you get back is your family as it is right now, at
-  an age that won't last long.
+  Someone's hungry or hiding behind a leg, and the best picture usually shows up
+  the second everyone stops trying. My approach is to photograph families in a
+  candid way that shows them who they really are, even if that means your four
+  year old is making a silly face or is too distracted by the butterfly
+  fluttering past. I work intentionally to find good light and keep things easy.
+  What you get back is a gallery of your family as it is right now, at an age
+  that won't last long.
 introSig: Michael
-sessionEyebrow: How it works
-sessionTitle: Simple from start to finish
+sessionEyebrow: How It Works
+sessionTitle: Simple from Start to Finish
 sessionSteps:
   - number: '01'
     title: Before
     text: >-
-      Once you book, I'll send a short questionnaire about who's coming, how
-      old the kids are and anything I should know. You'll also get a few notes
-      on what to wear. There's nothing to rehearse.
+      Once you book, I'll send a short questionnaire about who's coming, how old
+      the kids are and anything I should know. You'll also get a few notes on
+      what to wear. There's nothing to rehearse.
   - number: '02'
     title: The Session
     text: >-
@@ -38,24 +43,24 @@ sessionSteps:
       I edit every image by hand in the warm, film-style look you see across
       this site. Your private gallery arrives within one week for mini-sessions
       and two weeks for family sessions, ready to download, share and print.
-packagesEyebrow: Sessions & pricing
+packagesEyebrow: Sessions & Pricing
 packagesStatement: >-
   Mini-sessions run on set dates through the year. Family sessions are booked
   whenever suits you.
 miniSession:
   name: Mini-Session
-  price: $200
+  price: $275
   features: |-
-    Up to 30 minutes
-    At our home in Knoxville (address sent when you book)
+    Up to 20 minutes
+    Pre-determined location
     20 edited images, half posed and half candid
     Private gallery within one week
     Up to 6 people, pets welcome
   datesNote: New dates open each spring and fall.
-  buttonLabel: See open dates
+  buttonLabel: See Open Dates
 familySession:
   name: Family Session
-  price: $450
+  price: $575
   features: |-
     Up to 1 hour
     A location you choose within 45 minutes of Knoxville, Smokies included
@@ -64,8 +69,8 @@ familySession:
     Room for grandparents, cousins and the dog
 travelSession:
   show: true
-  name: Mini-Session at Your Place
-  price: $275
+  name: Mini-Session at Your Place of Choice
+  price: $450
   description: >-
     The same short session, at your home or a nearby spot that works for your
     family.
@@ -80,19 +85,20 @@ alwaysIncluded:
   - Full-resolution downloads
   - Personal print release
   - Help with what to wear
+testimonials: []
 faqEyebrow: Questions
 faqTitle: Before you book
 faq:
   - question: What if my kids won't cooperate?
     answer: >-
       They don't have to. Most of my favorite frames happen after the posed
-      shots are done and the kids have stopped listening. I build in breaks,
-      and snacks are always allowed.
+      shots are done and the kids have stopped listening. I build in breaks, and
+      snacks are always allowed.
   - question: What should we wear?
     answer: >-
       Pick two or three colors that sit well together, and keep busy patterns
-      and big logos to a minimum. Comfortable clothes beat new ones. I'll send
-      a short guide after you book.
+      and big logos to a minimum. Comfortable clothes beat new ones. I'll send a
+      short guide after you book.
   - question: Can grandparents or the dog join?
     answer: >-
       Bring them. Mini-sessions fit up to 6 people plus pets. For a bigger
@@ -105,8 +111,8 @@ faq:
     answer: One week for mini-sessions, two weeks for family sessions.
   - question: Do you offer prints?
     answer: >-
-      You can order prints straight from your gallery, or use your print
-      release to print anywhere you like.
+      You can order prints straight from your gallery, or use your print release
+      to print anywhere you like.
 ctaEyebrow: Moments That Matter
 ctaTitle: Book a time while they're <em>still this small</em>.
 ctaSub: >-
