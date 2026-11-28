@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import InstagramLink from '../components/InstagramLink.astro';
 import { reader } from '../lib/reader.js';
+import { getSiteSettings } from '../lib/site.js';
 
 const page = await reader.singletons.contactPage.read();
+const site = await getSiteSettings();
 const heroBg = (img) => img?.src
   ? `background: linear-gradient(to bottom, rgba(14,14,13,0.15) 0%, rgba(14,14,13,0.08) 40%, rgba(14,14,13,0.55) 80%, rgba(14,14,13,0.92) 100%), url('${img.src}') ${img.focal ?? 'center'}/cover no-repeat;`
   : undefined;
@@ -155,8 +158,8 @@ const referralOptions = ['Friend / referral', 'Google', 'Instagram', 'Google Map
 
         <div class="form-error" id="contact-error" role="alert" hidden>
           <p>{page.errorMessage || 'Something went wrong sending that.'}</p>
-          {page.publicEmail && (
-            <p>Email me instead: <a href={`mailto:${page.publicEmail}`}>{page.publicEmail}</a></p>
+          {site.email && (
+            <p>Email me instead: <a href={`mailto:${site.email}`}>{site.email}</a></p>
           )}
         </div>
 
@@ -165,6 +168,12 @@ const referralOptions = ['Friend / referral', 'Google', 'Instagram', 'Google Map
       <div class="contact-thanks" id="contact-thanks" aria-live="polite">
         <p class="contact-thanks__eyebrow">{page.thankYouEyebrow}</p>
         <p class="contact-thanks__message">{page.thankYouMessage}</p>
+      </div>
+
+      <div class="contact-direct">
+        {site.email && <a class="contact-direct__email" href={`mailto:${site.email}`}>{site.email}</a>}
+        <InstagramLink variant="text" class="contact-direct__ig" />
+        <p class="contact-direct__location">{site.locationLine}</p>
       </div>
 
     </div>
@@ -405,6 +414,29 @@ const referralOptions = ['Friend / referral', 'Google', 'Instagram', 'Google Map
   background: var(--text-primary);
   border-color: var(--text-primary);
   color: var(--bg);
+}
+
+/* ── Direct contact ───────────────────────────────────────── */
+.contact-direct {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  max-width: 560px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.contact-direct__email {
+  color: var(--text-primary);
+  transition: color var(--t-fast);
+}
+.contact-direct__email:hover { color: var(--accent); }
+.contact-direct__location {
+  color: var(--text-dim);
 }
 
 /* ── Thank-you state ──────────────────────────────────────── */

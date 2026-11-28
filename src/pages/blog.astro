@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ClosingCta from '../components/ClosingCta.astro';
 import { reader } from '../lib/reader.js';
 
 const page = await reader.singletons.blogListPage.read();
@@ -59,14 +60,7 @@ const heroBg = (img) => img?.src
   <!-- ============================================================
        CTA
        ============================================================ -->
-  <section class="cta">
-    <div class="container">
-      <p class="cta__eyebrow">{page.ctaEyebrow}</p>
-      <h2 class="cta__title" set:html={page.ctaTitle}></h2>
-      <p class="cta__sub">{page.ctaSub}</p>
-      <a href="/contact" class="btn-primary">Get in Touch</a>
-    </div>
-  </section>
+  <ClosingCta eyebrow={page.ctaEyebrow} title={page.ctaTitle} sub={page.ctaSub} />
 
 </Base>
 
@@ -220,54 +214,4 @@ const heroBg = (img) => img?.src
   .post__text .tile__sub     { font-size: 1rem; margin-bottom: 1.25rem; }
 }
 
-/* ── CTA ──────────────────────────────────────────────────── */
-.cta {
-  padding-block: var(--space-xl) var(--space-2xl);
-  text-align: center;
-}
-
-.cta__eyebrow {
-  font-size: var(--eyebrow-size);
-  letter-spacing: var(--eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1.5rem;
-}
-
-.cta__title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 300;
-  line-height: 1.15;
-  color: var(--text-primary);
-  margin-bottom: 1rem;
-}
-.cta__title :global(em) {
-  font-style: normal;
-  color: var(--text-primary);
-}
-
-.cta__sub {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-  margin-bottom: 2.5rem;
-}
-
-.btn-primary {
-  display: inline-block;
-  padding: 0.85rem 2.5rem;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  transition: background var(--t-fast), color var(--t-fast);
-}
-.btn-primary:hover {
-  background: var(--accent);
-  color: var(--bg);
-}
 </style>

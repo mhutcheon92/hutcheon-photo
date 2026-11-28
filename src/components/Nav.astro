@@ -1,23 +1,8 @@
 ---
-import { reader } from '../lib/reader.js';
+import { getNavLinks } from '../lib/nav.js';
 
 const { activePage = '' } = Astro.props;
-
-const [elopements, adventures, about, blog, contact] = await Promise.all([
-  reader.singletons.elopementsPage.read(),
-  reader.singletons.adventuresPage.read(),
-  reader.singletons.aboutPage.read(),
-  reader.singletons.blogListPage.read(),
-  reader.singletons.contactPage.read(),
-]);
-
-const links = [
-  { href: '/elopements', label: 'Your Adventure', id: 'elopements', visible: elopements?.navVisible !== false },
-  { href: '/adventures',  label: 'My Adventures', id: 'adventures',  visible: adventures?.navVisible !== false },
-  { href: '/about',       label: 'About',         id: 'about',       visible: about?.navVisible !== false },
-  { href: '/blog',        label: 'Blog',          id: 'blog',        visible: blog?.navVisible !== false },
-  { href: '/contact',     label: 'Contact',       id: 'contact',     visible: contact?.navVisible !== false },
-].filter(l => l.visible);
+const links = await getNavLinks();
 ---
 
 <nav class="nav" id="site-nav">
@@ -28,7 +13,8 @@ const links = [
       <li>
         <a
           href={link.href}
-          class={activePage === link.id ? 'is-active' : ''}
+          class:list={[{ 'is-active': activePage === link.id, 'nav__button': link.button }]}
+          aria-current={activePage === link.id ? 'page' : undefined}
         >
           {link.label}
         </a>
@@ -54,6 +40,7 @@ const links = [
     <a
       href={link.href}
       class={`nav__mobile-link${activePage === link.id ? ' is-active' : ''}`}
+      aria-current={activePage === link.id ? 'page' : undefined}
     >
       {link.label}
     </a>
@@ -129,6 +116,23 @@ const links = [
   height: 1px;
   background: var(--accent);
 }
+
+/* Contact: the one button-style item. No underline when active; it fills instead. */
+.nav__links {
+  align-items: center;
+}
+.nav__links a.nav__button {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.nav__links a.nav__button:hover,
+.nav__links a.nav__button.is-active {
+  background: var(--accent);
+  color: var(--bg);
+}
+.nav__links a.nav__button.is-active::after { display: none; }
 
 .nav__burger {
   display: none;

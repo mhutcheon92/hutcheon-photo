@@ -1,25 +1,39 @@
 ---
+import InstagramLink from './InstagramLink.astro';
+import { getNavLinks } from '../lib/nav.js';
+import { getSiteSettings } from '../lib/site.js';
+
+const links = await getNavLinks();
+const { email, locationLine } = await getSiteSettings();
 ---
 
 <footer class="footer">
   <div class="footer__inner container">
-    <span class="footer__name">Michael Hutcheon</span>
+    <div class="footer__brand">
+      <span class="footer__name">Michael Hutcheon</span>
+      <span class="footer__location">{locationLine}</span>
+    </div>
 
     <ul class="footer__links">
-      <li><a href="/adventures">My Adventures</a></li>
-      <li><a href="/elopements">Your Adventure</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/contact">Contact</a></li>
+      {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
     </ul>
 
+    <div class="footer__contact">
+      {email && <a class="footer__email" href={`mailto:${email}`}>{email}</a>}
+      <InstagramLink variant="icon" class="footer__ig" />
+    </div>
+  </div>
+
+  <div class="footer__base container">
     <span class="footer__copy">&copy; {new Date().getFullYear()} Michael Hutcheon</span>
+    <a class="footer__privacy" href="/privacy">Privacy</a>
   </div>
 </footer>
 
 <style>
 .footer {
   border-top: 1px solid var(--border);
-  padding-block: 2rem;
+  padding-block: 2rem 1.5rem;
 }
 
 .footer__inner {
@@ -30,9 +44,22 @@
   flex-wrap: wrap;
 }
 
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .footer__name {
   font-family: var(--font-display);
   font-size: 0.95rem;
+  color: var(--text-dim);
+}
+
+.footer__location {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
   color: var(--text-dim);
 }
 
@@ -42,7 +69,8 @@
   list-style: none;
 }
 
-.footer__links a {
+.footer__links a,
+.footer__privacy {
   font-family: var(--font-body);
   font-size: 0.65rem;
   letter-spacing: 0.18em;
@@ -50,7 +78,36 @@
   color: var(--text-dim);
   transition: color var(--t-fast);
 }
-.footer__links a:hover { color: var(--text-secondary); }
+.footer__links a:hover,
+.footer__privacy:hover,
+.footer__email:hover { color: var(--text-secondary); }
+
+.footer__contact {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  color: var(--text-dim);
+}
+
+.footer__email {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+  transition: color var(--t-fast);
+}
+
+.footer__contact :global(.footer__ig:hover) { color: var(--text-secondary); }
+
+.footer__base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
 
 .footer__copy {
   font-family: var(--font-body);
@@ -65,6 +122,8 @@
     text-align: center;
     gap: 1.25rem;
   }
+  .footer__brand { align-items: center; }
   .footer__links { justify-content: center; flex-wrap: wrap; gap: 1.25rem; }
+  .footer__base { flex-direction: column; gap: 0.75rem; }
 }
 </style>

@@ -1,0 +1,74 @@
+---
+/**
+ * The closing "Planning something worth photographing?" band used at the foot of pages.
+ * `title` may contain <em> for accent words (rendered with set:html).
+ * `href` lets each page deep-link the button, e.g. /contact?type=elopement.
+ */
+const {
+  eyebrow,
+  title,
+  sub,
+  buttonLabel = 'Get in Touch',
+  href = '/contact',
+} = Astro.props;
+---
+<section class="cta">
+  <div class="container">
+    {eyebrow && <p class="cta__eyebrow">{eyebrow}</p>}
+    {title && <h2 class="cta__title" set:html={title}></h2>}
+    {sub && <p class="cta__sub">{sub}</p>}
+    <a href={href} class="btn-primary">{buttonLabel}</a>
+  </div>
+</section>
+
+<style>
+.cta {
+  padding-block: var(--space-xl) var(--space-2xl);
+  text-align: center;
+}
+
+.cta__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+
+.cta__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+.cta__title :global(em) {
+  font-style: normal;
+  color: var(--text-primary);
+}
+
+.cta__sub {
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 0.85rem 2.5rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+</style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ClosingCta from '../components/ClosingCta.astro';
 import { reader } from '../lib/reader.js';
 
 const page = await reader.singletons.homePage.read();
@@ -99,14 +100,13 @@ const advHeroBg = advImg?.src
   <!-- ============================================================
        CTA
        ============================================================ -->
-  <section class="cta-section">
-    <div class="container">
-      <p class="cta-eyebrow">{page.ctaEyebrow ?? 'Elopements & Couples'}</p>
-      <h2 class="cta-title" set:html={page.ctaTitle ?? 'Planning something <em>worth photographing?</em>'}></h2>
-      <p class="cta-sub">{page.ctaSub ?? "I'd love to hear about it."}</p>
-      <a href="/contact" class="btn-primary">{page.ctaButton ?? "Let's Talk"}</a>
-    </div>
-  </section>
+  <ClosingCta
+    eyebrow={page.ctaEyebrow ?? 'Elopements & Couples'}
+    title={page.ctaTitle ?? 'Planning something <em>worth photographing?</em>'}
+    sub={page.ctaSub ?? "I'd love to hear about it."}
+    buttonLabel={page.ctaButton ?? "Let's Talk"}
+    href="/contact"
+  />
 
 </Base>
 
@@ -341,56 +341,6 @@ const advHeroBg = advImg?.src
   .about-portrait { aspect-ratio: 4 / 5; }
 }
 
-/* ── CTA ──────────────────────────────────────────────────── */
-.cta-section {
-  padding-block: var(--space-xl) var(--space-2xl);
-  text-align: center;
-}
-
-.cta-eyebrow {
-  font-size: var(--eyebrow-size);
-  letter-spacing: var(--eyebrow-tracking);
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 1.5rem;
-}
-
-.cta-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 300;
-  line-height: 1.15;
-  color: var(--text-primary);
-  margin-bottom: 1rem;
-}
-.cta-title :global(em) {
-  font-style: normal;
-  color: var(--text-primary);
-}
-
-.cta-sub {
-  font-size: var(--body-size);
-  line-height: var(--body-leading);
-  color: var(--text-secondary);
-  margin-bottom: 2.5rem;
-}
-
-.btn-primary {
-  display: inline-block;
-  padding: 0.85rem 2.5rem;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  transition: background var(--t-fast), color var(--t-fast);
-}
-.btn-primary:hover {
-  background: var(--accent);
-  color: var(--bg);
-}
 </style>
 
 <script>

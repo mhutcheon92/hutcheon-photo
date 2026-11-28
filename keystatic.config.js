@@ -103,6 +103,16 @@ export default config({
 
   singletons: {
 
+    siteSettings: singleton({
+      label: 'Site Settings',
+      path: 'content/settings',
+      schema: {
+        email:        fields.text({ label: 'Public Email Address', description: 'Shown in the footer and on the Contact page, and as the fallback if the form fails. Not where enquiries are sent (that is set in Vercel).' }),
+        instagramUrl: fields.url({ label: 'Instagram Profile URL', description: 'e.g. https://www.instagram.com/yourhandle. Instagram links are hidden while this is blank.' }),
+        locationLine: fields.text({ label: 'Location Line', description: 'Footer and Contact page. Leave blank for "Knoxville, Tennessee".' }),
+      },
+    }),
+
     homePage: singleton({
       label: 'Home',
       path: 'content/pages/home',
@@ -137,7 +147,7 @@ export default config({
     }),
 
     elopementsPage: singleton({
-      label: 'Your Adventure',
+      label: 'Elopements',
       path: 'content/pages/elopements',
       schema: {
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
@@ -203,7 +213,7 @@ export default config({
     // The /investment page is gone (301 to /elopements#packages). These fields now feed the
     // packages section of the Your Adventure page only. Hero + nav fields kept so old content still loads.
     pricingPage: singleton({
-      label: 'Packages (Your Adventure)',
+      label: 'Packages (Elopements)',
       path: 'content/pages/pricing',
       schema: {
         navVisible: fields.checkbox({ label: 'Unused (old Investment page)', defaultValue: true }),
@@ -302,7 +312,6 @@ export default config({
         formSubmitButton:  fields.text({ label: 'Submit Button Text' }),
         formConsent:       fields.text({ label: 'Consent Line', description: 'Short line under the button. A "Privacy" link to /privacy is added after it. Hidden when blank.' }),
         errorMessage:      fields.text({ label: 'Error Message', description: 'Shown if the form fails to send. The public email below is added as a fallback.' }),
-        publicEmail:       fields.text({ label: 'Public Email Address', description: 'Shown as a fallback when the form fails. Not where enquiries are sent (that is set in Vercel).' }),
       },
     }),
 
