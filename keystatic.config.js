@@ -154,7 +154,6 @@ export default config({
         metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Smoky Mountain Elopement Photographer — Michael Hutcheon".' }),
         metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Must match the Still price: packages from [price], story-led approach.' }),
         carouselImages:  imgArray('Carousel Slides', 'elopements'),
-        highlights:      highlightsArray('elopements'),
         heroEyebrow:     fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:       fields.text({ label: 'Hero Title' }),
         heroSub:         fields.text({ label: 'Hero Subtitle' }),

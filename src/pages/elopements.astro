@@ -4,7 +4,6 @@ import ClosingCta from '../components/ClosingCta.astro';
 import SessionSteps from '../components/SessionSteps.astro';
 import PackageGrid from '../components/PackageGrid.astro';
 import IncludedList from '../components/IncludedList.astro';
-import HighlightsFilmstrip from '../components/HighlightsFilmstrip.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import CopySlot from '../components/CopySlot.astro';
@@ -66,8 +65,6 @@ const hasEngagement = Boolean(page.engagementTitle?.trim() && page.engagementTex
 
     <p class="carousel__location">{page.heroLocation}</p>
   </section>
-
-  <HighlightsFilmstrip items={page.highlights ?? []} />
 
   <!-- ============================================================
        PAGE INTRO
