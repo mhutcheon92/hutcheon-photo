@@ -1,7 +1,6 @@
 ---
-// Family sessions. Mirrors /elopements (spec v2, section 5) using the same shared blocks.
+// Family sessions. Mirrors /elopements (spec v2, section 5) using the same shared blocks. No filmstrip (dropped Nov 2026).
 import Base from '../layouts/Base.astro';
-import HighlightsFilmstrip from '../components/HighlightsFilmstrip.astro';
 import SessionSteps from '../components/SessionSteps.astro';
 import PackageGrid from '../components/PackageGrid.astro';
 import IncludedList from '../components/IncludedList.astro';
@@ -75,8 +74,6 @@ const packages = [
       {page.heroSub ? <p class="hero__sub">{page.heroSub}</p> : <CopySlot label="Hero tagline (same as the homepage Family door)" />}
     </div>
   </section>
-
-  <HighlightsFilmstrip items={page.highlights ?? []} />
 
   <!-- ============================================================
        INTRO

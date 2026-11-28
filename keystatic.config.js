@@ -222,8 +222,6 @@ export default config({
         heroSub:      fields.text({ label: 'Hero Tagline', description: 'Same tagline as the homepage Family door.' }),
         heroLocation: fields.text({ label: 'Hero Location Tag', description: '"Place | Region", from the hero photo.' }),
 
-        highlights: highlightsArray('family'),
-
         introText: fields.text({ label: 'Intro Paragraph', multiline: true, description: '2–4 sentences: what a session is like for parents and kids, why you do this, what they keep.' }),
         introSig:  fields.text({ label: 'Intro Signature', description: 'Optional, e.g. Michael' }),
 
