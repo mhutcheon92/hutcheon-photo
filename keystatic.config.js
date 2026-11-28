@@ -88,6 +88,16 @@ const highlightsArray = (dir) => fields.array(
   },
 );
 
+// SEO fields for a page: title tag, meta description and the image shown when the page is shared.
+const ogImage = (dir) => fields.object({
+  src: fields.image({ label: 'Image', directory: `public/images/${dir}/og`, publicPath: `/images/${dir}/og/` }),
+}, { label: 'SEO: Share Image', description: 'Shown when the page is shared on social media or in messages. Landscape, ideally 1200×630. Leave blank to use the hero photo.' });
+const seoFields = (dir, { title = '', description = '' } = {}) => ({
+  metaTitle:       fields.text({ label: 'SEO: Page Title', description: title || 'About 60 characters. Leave blank to keep the current title.' }),
+  metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: description || 'About 155 characters. Leave blank to keep the current description.' }),
+  ogImage:         ogImage(dir),
+});
+
 const isProd = import.meta.env.PROD || import.meta.env.KEYSTATIC_GITHUB_CLIENT_ID;
 
 export default config({
@@ -115,8 +125,13 @@ export default config({
 
     homePage: singleton({
       label: 'Home',
+      // The Family preview shows only while the Family page is in the nav (Family → Show in navigation).
       path: 'content/pages/home',
       schema: {
+        ...seoFields('home', {
+          title: 'Service + place + name, about 60 characters.',
+          description: 'Elopement and family photography, Knoxville / Smokies, one differentiator. About 155 characters.',
+        }),
         heroImage:    img('Hero Photo', 'home'),
         heroEyebrow:  fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:    fields.text({
@@ -129,6 +144,7 @@ export default config({
         adventurePreviewImage: img('Adventure Preview Image', 'home'),
         elopementPreviewImage: img('Elopement Preview Image', 'home'),
         aboutPortraitImage:     img('About Portrait Photo', 'home'),
+        aboutPortraitAlt:       fields.text({ label: 'About Portrait — Alt Text', description: 'Describe the photo for screen readers, e.g. "Michael with a camera on a ridge above the Smokies".' }),
         aboutHeadline: fields.text({ label: 'About Headline', multiline: true }),
         aboutBody:     fields.text({ label: 'About Body',     multiline: true }),
         adventuresEyebrow: fields.text({ label: 'Adventures Preview — Eyebrow' }),
@@ -139,6 +155,15 @@ export default config({
         elopementsTitle:   fields.text({ label: 'Elopements Preview — Title' }),
         elopementsSub:     fields.text({ label: 'Elopements Preview — Subtitle' }),
         elopementsLink:    fields.text({ label: 'Elopements Preview — Link Text' }),
+        familyPreviewImage: img('Family Preview Image', 'home'),
+        familyEyebrow: fields.text({ label: 'Family Preview — Eyebrow', description: 'Leave blank for "Family".' }),
+        familyTitle:   fields.text({ label: 'Family Preview — Title', description: '2–3 words, parallel to "Your Adventure". Same as the Family page hero title.' }),
+        familySub:     fields.text({ label: 'Family Preview — Tagline', description: 'One line, under ~8 words: the feeling of the session for parents. Same as the Family page tagline.' }),
+        familyLink:    fields.text({ label: 'Family Preview — Link Text', description: 'Short, e.g. in the style of "View family sessions".' }),
+        testimonials: fields.array(
+          fields.relationship({ label: 'Testimonial', collection: 'testimonials' }),
+          { label: 'Testimonials strip', description: 'Pick 1–2, mixed session types. Hidden when empty.', validation: { length: { max: 2 } } },
+        ),
         ctaEyebrow:        fields.text({ label: 'CTA Eyebrow' }),
         ctaTitle:          fields.text({ label: 'CTA Title', multiline: true }),
         ctaSub:            fields.text({ label: 'CTA Subtitle' }),
@@ -153,6 +178,7 @@ export default config({
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
         metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Smoky Mountain Elopement Photographer — Michael Hutcheon".' }),
         metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Must match the Still price: packages from [price], story-led approach.' }),
+        ogImage:         ogImage('elopements'),
         carouselImages:  imgArray('Carousel Slides', 'elopements'),
         heroEyebrow:     fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:       fields.text({ label: 'Hero Title' }),
@@ -216,6 +242,7 @@ export default config({
         metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Knoxville Family Photographer — Michael Hutcheon". Leave blank for "Family — Michael Hutcheon".' }),
         metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Family sessions and mini-sessions, price from.' }),
 
+        ogImage:      ogImage('family'),
         heroImage:    img('Hero Photo', 'family'),
         heroEyebrow:  fields.text({ label: 'Hero Eyebrow', description: 'e.g. Family' }),
         heroTitle:    fields.text({ label: 'Hero Title', description: 'Same heading as the homepage Family door.' }),
@@ -293,6 +320,7 @@ export default config({
       label: 'My Adventures',
       path: 'content/pages/adventures',
       schema: {
+        ...seoFields('adventures-page', { description: 'Personal travel and family stories. About 155 characters.' }),
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
         heroImage:    img('Hero Photo', 'adventures-page'),
         heroEyebrow:  fields.text({ label: 'Hero Eyebrow' }),
@@ -354,12 +382,14 @@ export default config({
       path: 'content/pages/about/',
       schema: {
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
+        ...seoFields('about', { title: 'Name + origin + Knoxville.', description: 'Short Outsider Narrative hook. About 155 characters.' }),
         heroImage:      img('Hero Photo', 'about'),
         heroEyebrow:    fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:      fields.text({ label: 'Hero Title' }),
         heroSub:        fields.text({ label: 'Hero Subtitle' }),
         heroLocation:   fields.text({ label: 'Hero Location Tag' }),
         portraitImage:  img('Portrait Photo', 'about'),
+        portraitAlt:    fields.text({ label: 'Portrait — Alt Text', description: 'Describe the photo for screen readers, e.g. "Michael Hutcheon smiling, camera in hand".' }),
         introEyebrow:   fields.text({ label: 'Intro Eyebrow' }),
         introStatement: fields.document({
           label: 'Intro Statement',
@@ -398,6 +428,7 @@ export default config({
       path: 'content/pages/contact',
       schema: {
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
+        ...seoFields('contact', { title: '"Contact" + name.', description: 'Enquiries for elopements and family sessions, 48-hour reply.' }),
         heroImage:       img('Hero Photo', 'contact'),
         heroEyebrow:     fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:       fields.text({ label: 'Hero Title' }),
@@ -495,6 +526,8 @@ export default config({
         gradient:  fields.text({ label: 'Placeholder gradient (CSS string)' }),
         image:     img('Hero Photo', 'adventures'),
         listImage: img('Listing Card Image', 'adventures'),
+        metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Leave blank to use the caption.' }),
+        ogImage:         ogImage('adventures'),
         galleryImages: galleryArray('Gallery Images', 'adventures'),
         highlights: highlightsArray('adventures'),
         body: fields.array(

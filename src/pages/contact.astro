@@ -22,8 +22,9 @@ const referralOptions = ['Friend / referral', 'Google', 'Instagram', 'Google Map
 ---
 
 <Base
-  title="Contact — Michael Hutcheon Photography"
-  description="Get in touch with Michael Hutcheon. Elopement enquiries, adventure photography, and everything in between."
+  title={page.metaTitle || 'Contact — Michael Hutcheon Photography'}
+  description={page.metaDescription || 'Get in touch with Michael Hutcheon. Elopement enquiries, adventure photography, and everything in between.'}
+  ogImage={page.ogImage?.src || page.heroImage?.src}
   activePage="contact"
 >
 

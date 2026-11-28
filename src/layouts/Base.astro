@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   activePage?: string;
   noindex?: boolean;
+  ogImage?: string;
 }
 
 const {
@@ -17,7 +18,14 @@ const {
   description = 'Photography by Michael Hutcheon — personal adventures and elopement photography based in Knoxville, Tennessee.',
   activePage = '',
   noindex = false,
+  ogImage,
 } = Astro.props;
+
+// Share image: the page's own (/images/… path), else the homepage hero. Served as a 1600px copy
+// (src/integrations/resized-images.mjs writes every /_img/ URL it finds in the built HTML).
+const DEFAULT_OG = '/images/home/heroImage/src.jpg';
+const ogPath = ogImage?.startsWith('/images/') ? `/_img/w1600${ogImage}` : (ogImage || `/_img/w1600${DEFAULT_OG}`);
+const ogUrl = Astro.site ? new URL(ogPath, Astro.site).href : ogPath;
 
 // One canonical host (www, set as `site` in astro.config.mjs) and no trailing slash, matching the site's links.
 const canonical = Astro.site
@@ -39,6 +47,14 @@ const showDesignPanel = import.meta.env.DEV || process.env.VERCEL_ENV === 'previ
   {noindex
     ? <meta name="robots" content="noindex" />
     : canonical && <link rel="canonical" href={canonical} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Michael Hutcheon" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {canonical && <meta property="og:url" content={canonical} />}
+  <meta property="og:image" content={ogUrl} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <slot name="head" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <link rel="preconnect" href="https://use.typekit.net" crossorigin />

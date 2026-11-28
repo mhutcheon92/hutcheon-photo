@@ -1,30 +1,78 @@
 ---
 import Base from '../layouts/Base.astro';
 import ClosingCta from '../components/ClosingCta.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CopySlot from '../components/CopySlot.astro';
 import { reader } from '../lib/reader.js';
+import { getSiteSettings } from '../lib/site.js';
+import { showCopySlots } from '../lib/copy-slot.js';
 
 const page = await reader.singletons.homePage.read();
+const familyPage = await reader.singletons.familyPage.read();
+const site = await getSiteSettings();
 
 const OVERLAY = 'linear-gradient(to bottom, rgba(14,14,13,0.2) 0%, rgba(14,14,13,0.1) 40%, rgba(14,14,13,0.6) 80%, rgba(14,14,13,0.95) 100%)';
 const heroBg = page.heroImage?.src
   ? `background: ${OVERLAY}, url('${page.heroImage.src}') ${page.heroImage.focal ?? 'center'}/cover no-repeat;`
   : undefined;
 
-const advImg = page.adventurePreviewImage;
-const elopImg = page.elopementPreviewImage;
+const doorBg = (img) => img?.src
+  ? `background: ${OVERLAY}, url('${img.src}') ${img.focal ?? 'center'}/cover no-repeat;`
+  : undefined;
 
-const elopHeroBg = elopImg?.src
-  ? `background: ${OVERLAY}, url('${elopImg.src}') ${elopImg.focal ?? 'center'}/cover no-repeat;`
-  : undefined;
-const advHeroBg = advImg?.src
-  ? `background: ${OVERLAY}, url('${advImg.src}') ${advImg.focal ?? 'center'}/cover no-repeat;`
-  : undefined;
+// Family door shows once the Family page is in the nav; previews always show it so it can be checked.
+const familyListed = familyPage?.navVisible !== false;
+const showFamilyDoor = familyListed || showCopySlots;
+
+const doors = [
+  {
+    key: 'elopements', href: '/elopements', bg: doorBg(page.elopementPreviewImage),
+    eyebrow: page.elopementsEyebrow ?? 'Elopements',
+    title: page.elopementsTitle ?? 'Your Adventure',
+    sub: page.elopementsSub ?? 'The day that belongs to you.',
+    link: page.elopementsLink ?? 'View elopements',
+  },
+  ...(showFamilyDoor ? [{
+    key: 'family', href: '/family', bg: doorBg(page.familyPreviewImage),
+    eyebrow: page.familyEyebrow || 'Family',
+    title: page.familyTitle, sub: page.familySub, link: page.familyLink,
+    unlisted: !familyListed,
+  }] : []),
+  {
+    key: 'adventures', href: '/adventures', bg: doorBg(page.adventurePreviewImage),
+    eyebrow: page.adventuresEyebrow ?? 'Personal',
+    title: page.adventuresTitle ?? 'My Adventures',
+    sub: page.adventuresSub ?? 'Records of a life in progress.',
+    link: page.adventuresLink ?? 'View the gallery',
+  },
+];
+
+// LocalBusiness / ProfessionalService structured data for search engines (spec v2, section 12).
+const siteUrl = Astro.site?.href ?? 'https://www.michaelhutcheon.com/';
+const businessSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Michael Hutcheon Photography',
+  url: siteUrl,
+  ...(page.heroImage?.src ? { image: new URL(page.heroImage.src, siteUrl).href } : {}),
+  ...(site.email ? { email: site.email } : {}),
+  description: 'Elopement and family photography in Knoxville and the Great Smoky Mountains.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Knoxville', addressRegion: 'TN', addressCountry: 'US' },
+  areaServed: [
+    { '@type': 'City', name: 'Knoxville, Tennessee' },
+    { '@type': 'Place', name: 'Great Smoky Mountains' },
+  ],
+  ...(site.instagramUrl ? { sameAs: [site.instagramUrl] } : {}),
+});
 ---
 
 <Base
-  title="Michael Hutcheon — Photography"
+  title={page.metaTitle || 'Michael Hutcheon — Photography'}
+  description={page.metaDescription || undefined}
+  ogImage={page.ogImage?.src || page.heroImage?.src}
   activePage="home"
 >
+  <script type="application/ld+json" slot="head" set:html={businessSchema} />
 
   <!-- ============================================================
        HERO
@@ -42,26 +90,21 @@ const advHeroBg = advImg?.src
   </section>
 
   <!-- ============================================================
-       ADVENTURE PREVIEWS — Your Adventure / My Adventures
+       DOORS — Elopements / Family / My Adventures
        ============================================================ -->
-  <section class="adventure-hero adventure-hero--elopements">
-    <div class="adventure-hero__image" style={elopHeroBg} aria-hidden="true"></div>
-    <div class="adventure-hero__content reveal">
-      <p class="tile__eyebrow">{page.elopementsEyebrow ?? 'Elopements'}</p>
-      <h2 class="tile__title">{page.elopementsTitle ?? 'Your Adventure'}</h2>
-      <p class="tile__sub">{page.elopementsSub ?? 'The day that belongs to you.'}</p>
-      <a href="/elopements" class="tile__link">{page.elopementsLink ?? 'View elopements'}</a>
-    </div>
-  </section>
-
-  <section class="adventure-hero adventure-hero--adventures">
-    <div class="adventure-hero__image" style={advHeroBg} aria-hidden="true"></div>
-    <div class="adventure-hero__content reveal" data-delay="1">
-      <p class="tile__eyebrow">{page.adventuresEyebrow ?? 'Personal'}</p>
-      <h2 class="tile__title">{page.adventuresTitle ?? 'My Adventures'}</h2>
-      <p class="tile__sub">{page.adventuresSub ?? 'Records of a life in progress.'}</p>
-      <a href="/adventures" class="tile__link">{page.adventuresLink ?? 'View the gallery'}</a>
-    </div>
+  <section class={`doors doors--${doors.length}`} aria-label="What I photograph">
+    {doors.map((d, i) => (
+      <a href={d.href} class={`door door--${d.key}`}>
+        <div class="door__image" style={d.bg} aria-hidden="true"></div>
+        <div class="door__content reveal" data-delay={i}>
+          {d.unlisted && <CopySlot label="Preview only: this door goes live when Family → Show in navigation is ticked" inline />}
+          <p class="tile__eyebrow">{d.eyebrow}</p>
+          {d.title ? <h2 class="tile__title">{d.title}</h2> : <CopySlot label="Family door heading, 2–3 words" />}
+          {d.sub ? <p class="tile__sub">{d.sub}</p> : <CopySlot label="Family door tagline, under ~8 words" />}
+          {d.link ? <span class="tile__link">{d.link}</span> : <CopySlot label="Family door link text" inline />}
+        </div>
+      </a>
+    ))}
   </section>
 
   <hr class="section-rule" />
@@ -74,9 +117,10 @@ const advHeroBg = advImg?.src
       <div class="about-grid">
 
         <div class="about-portrait reveal">
-          <div class="about-portrait__fill"
-            style={page.aboutPortraitImage?.src ? `background: url('${page.aboutPortraitImage.src}') ${page.aboutPortraitImage.focal ?? 'center'}/cover no-repeat;` : undefined}
-            aria-hidden="true"></div>
+          {page.aboutPortraitImage?.src
+            ? <img class="about-portrait__fill" src={page.aboutPortraitImage.src} alt={page.aboutPortraitAlt || 'Michael Hutcheon'}
+                loading="lazy" style={`object-position: ${page.aboutPortraitImage.focal ?? 'center'};`} />
+            : <div class="about-portrait__fill" aria-hidden="true"></div>}
           {!page.aboutPortraitImage?.src && <span class="about-portrait__label">Portrait placeholder</span>}
         </div>
 
@@ -94,6 +138,8 @@ const advHeroBg = advImg?.src
       </div>
     </div>
   </section>
+
+  <Testimonials slugs={page.testimonials ?? []} divider />
 
   <hr class="section-rule" />
 
@@ -225,7 +271,13 @@ const advHeroBg = advImg?.src
 }
 
 /* ── Adventure / Elopement full-bleed previews ───────────────── */
-.adventure-hero {
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.doors--2 { grid-template-columns: repeat(2, 1fr); }
+
+.door {
   position: relative;
   height: 65vh;
   min-height: 560px;
@@ -233,31 +285,40 @@ const advHeroBg = advImg?.src
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
+  color: inherit;
 }
 
-.adventure-hero__image {
+.door__image {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-}
-.adventure-hero--elopements .adventure-hero__image {
   background: linear-gradient(170deg, #1a1e18 0%, #252820 40%, #2a2c22 70%, #1c1e16 100%);
+  transition: transform 1.2s var(--ease-out);
 }
-.adventure-hero--adventures .adventure-hero__image {
+.door:hover .door__image { transform: scale(1.03); }
+.door--adventures .door__image:not([style]) {
   background: linear-gradient(170deg, #1a2818 0%, #2d3d28 40%, #3a4a2e 70%, #222e1c 100%);
 }
 
-.adventure-hero__content {
+.door__content {
   position: relative;
   z-index: 2;
-  padding-right: var(--gutter);
-  padding-bottom: 4rem;
-  padding-left: max(var(--gutter), calc((100vw - var(--max-w)) / 2 + var(--gutter)));
+  padding: 0 clamp(1.5rem, 2.5vw, 2.5rem) 3.5rem;
 }
+.door__content :global(.copy-slot) { margin-bottom: 0.75rem; }
 
-@media (max-width: 768px) {
-  .adventure-hero__content { padding-bottom: 3rem; }
+/* Three across: the shared tile title (48px) is too wide for a third of the screen */
+.doors--3 .tile__title { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+
+@media (max-width: 900px) {
+  .doors,
+  .doors--2 { grid-template-columns: 1fr; }
+  .doors--3 .tile__title { font-size: clamp(2.2rem, 6vw, 3rem); }
+  .door { min-height: 480px; }
+  .door__content {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+    padding-bottom: 3rem;
+  }
 }
 
 /* ── About Snippet ────────────────────────────────────────── */
@@ -279,6 +340,9 @@ const advHeroBg = advImg?.src
 .about-portrait__fill {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   background: linear-gradient(160deg, #1a1e16 0%, #242820 40%, #1e2218 100%);
 }
 .about-portrait__label {

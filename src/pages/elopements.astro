@@ -19,6 +19,7 @@ const hasEngagement = Boolean(page.engagementTitle?.trim() && page.engagementTex
 <Base
   title={page.metaTitle || 'Your Adventure — Elopements · Michael Hutcheon Photography'}
   description={page.metaDescription || 'Elopement photography in the Great Smoky Mountains and beyond. Intimate, unhurried, and entirely yours — by Knoxville-based photographer Michael Hutcheon.'}
+  ogImage={page.ogImage?.src || page.carouselImages?.[0]?.src}
   activePage="elopements"
 >
 

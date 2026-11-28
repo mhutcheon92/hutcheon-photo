@@ -25,7 +25,8 @@ const heroBg = story.image?.src
 
 <Base
   title={`${story.title} — Michael Hutcheon`}
-  description={story.sub}
+  description={story.metaDescription || story.sub}
+  ogImage={story.ogImage?.src || story.image?.src || story.listImage?.src}
   activePage="adventures"
 >
 

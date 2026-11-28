@@ -12,8 +12,9 @@ const heroBg = (img) => img?.src
 ---
 
 <Base
-  title="My Adventures — Michael Hutcheon Photography"
-  description="Personal photography by Michael Hutcheon — the Smoky Mountains, family, and life in East Tennessee."
+  title={page.metaTitle || 'My Adventures — Michael Hutcheon Photography'}
+  description={page.metaDescription || 'Personal photography by Michael Hutcheon — the Smoky Mountains, family, and life in East Tennessee.'}
+  ogImage={page.ogImage?.src || page.heroImage?.src}
   activePage="adventures"
 >
 
