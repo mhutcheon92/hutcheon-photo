@@ -131,7 +131,7 @@ const galleryImgs = page.galleryImages ?? [];
   <!-- ============================================================
        INTRO
        ============================================================ -->
-  <section class="pricing-intro">
+  <section class="pricing-intro" id="packages">
     <div class="container">
       <div class="pricing-intro__inner reveal">
         <p class="pricing-intro__eyebrow">{pricing.introEyebrow}</p>
@@ -498,6 +498,7 @@ const galleryImgs = page.galleryImages ?? [];
 /* ── Intro ────────────────────────────────────────────────── */
 .pricing-intro {
   padding-block: var(--space-xl);
+  scroll-margin-top: 4rem; /* clears the fixed nav when linked as #packages */
 }
 
 .pricing-intro__eyebrow {

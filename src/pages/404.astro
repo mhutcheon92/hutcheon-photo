@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { reader } from '../lib/reader.js';
+
+const page = (await reader.singletons.notFoundPage.read()) ?? {};
+
+// Add { href: '/family', label: 'Family' } once the Family page exists (spec v2, section 11).
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/elopements', label: 'Elopements' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const showPlaceholder = !page.message && (import.meta.env.DEV || process.env.VERCEL_ENV === 'preview');
+---
+
+<Base title="Page not found — Michael Hutcheon" noindex>
+  <section class="nf">
+    <div class="container">
+      <p class="nf__eyebrow">404</p>
+      {page.message && <h1 class="nf__title">{page.message}</h1>}
+      {showPlaceholder && <h1 class="nf__title nf__title--placeholder">[COPY] One plain line. Add it in Keystatic → 404.</h1>}
+      <ul class="nf__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+.nf {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  padding-block: calc(var(--space-2xl) + 2rem) var(--space-2xl);
+}
+.nf > .container { width: 100%; }
+
+.nf__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.nf__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 300;
+  color: var(--text-primary);
+  max-width: 640px;
+}
+.nf__title--placeholder {
+  color: var(--accent);
+  font-size: 1rem;
+  font-family: var(--font-body);
+}
+
+.nf__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  list-style: none;
+  margin-top: var(--space-md);
+}
+.nf__links a {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  transition: color var(--t-fast);
+}
+.nf__links a:hover { color: var(--accent); }
+</style>

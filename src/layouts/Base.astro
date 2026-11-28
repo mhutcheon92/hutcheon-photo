@@ -9,13 +9,18 @@ interface Props {
   title: string;
   description?: string;
   activePage?: string;
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'Photography by Michael Hutcheon — personal adventures and elopement photography based in Knoxville, Tennessee.',
   activePage = '',
+  noindex = false,
 } = Astro.props;
+
+// One canonical host (www, set as `site` in astro.config.mjs) and no trailing slash, matching the site's links.
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site).href;
 
 // Design panel shows on the local dev server and Vercel preview deployments — never on production.
 const showDesignPanel = import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
@@ -29,6 +34,9 @@ const showDesignPanel = import.meta.env.DEV || process.env.VERCEL_ENV === 'previ
   <meta name="theme-color" content="#0e0e0d" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  {noindex
+    ? <meta name="robots" content="noindex" />
+    : <link rel="canonical" href={canonical} />}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <link rel="preconnect" href="https://use.typekit.net" crossorigin />

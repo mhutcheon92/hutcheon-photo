@@ -200,16 +200,18 @@ export default config({
       },
     }),
 
+    // The /investment page is gone (301 to /elopements#packages). These fields now feed the
+    // packages section of the Your Adventure page only. Hero + nav fields kept so old content still loads.
     pricingPage: singleton({
-      label: 'Investment',
+      label: 'Packages (Your Adventure)',
       path: 'content/pages/pricing',
       schema: {
-        navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
-        heroImage:     img('Hero Photo', 'pricing'),
-        heroEyebrow:   fields.text({ label: 'Hero Eyebrow' }),
-        heroTitle:     fields.text({ label: 'Hero Title' }),
-        heroSub:       fields.text({ label: 'Hero Subtitle' }),
-        heroLocation:  fields.text({ label: 'Hero Location Tag' }),
+        navVisible: fields.checkbox({ label: 'Unused (old Investment page)', defaultValue: true }),
+        heroImage:     img('Unused: Hero Photo (old Investment page)', 'pricing'),
+        heroEyebrow:   fields.text({ label: 'Unused: Hero Eyebrow' }),
+        heroTitle:     fields.text({ label: 'Unused: Hero Title' }),
+        heroSub:       fields.text({ label: 'Unused: Hero Subtitle' }),
+        heroLocation:  fields.text({ label: 'Unused: Hero Location Tag' }),
         introEyebrow:  fields.text({ label: 'Intro Eyebrow' }),
         introStatement: fields.text({ label: 'Intro Statement', multiline: true }),
         introBody:     fields.text({ label: 'Intro Body', multiline: true }),
@@ -317,6 +319,29 @@ export default config({
         ctaEyebrow:   fields.text({ label: 'CTA Eyebrow' }),
         ctaTitle:     fields.text({ label: 'CTA Title' }),
         ctaSub:       fields.text({ label: 'CTA Subtitle' }),
+      },
+    }),
+
+    privacyPage: singleton({
+      label: 'Privacy',
+      path: 'content/pages/privacy',
+      schema: {
+        title:           fields.text({ label: 'Page Title', description: 'Leave blank for "Privacy".' }),
+        metaDescription: fields.text({ label: 'Meta Description', multiline: true }),
+        updated:         fields.date({ label: 'Last Updated' }),
+        body: fields.text({
+          label: 'Policy Text',
+          multiline: true,
+          description: 'Markdown: "## " starts a heading, "- " starts a bullet, a blank line starts a new paragraph, [text](https://link) makes a link.',
+        }),
+      },
+    }),
+
+    notFoundPage: singleton({
+      label: '404 (Page Not Found)',
+      path: 'content/pages/not-found',
+      schema: {
+        message: fields.text({ label: 'Message', description: 'One plain line shown on any missing page.' }),
       },
     }),
 

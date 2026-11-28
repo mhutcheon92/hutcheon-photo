@@ -3,10 +3,9 @@ import { reader } from '../lib/reader.js';
 
 const { activePage = '' } = Astro.props;
 
-const [elopements, adventures, pricing, about, blog, contact] = await Promise.all([
+const [elopements, adventures, about, blog, contact] = await Promise.all([
   reader.singletons.elopementsPage.read(),
   reader.singletons.adventuresPage.read(),
-  reader.singletons.pricingPage.read(),
   reader.singletons.aboutPage.read(),
   reader.singletons.blogListPage.read(),
   reader.singletons.contactPage.read(),
@@ -14,7 +13,6 @@ const [elopements, adventures, pricing, about, blog, contact] = await Promise.al
 
 const links = [
   { href: '/elopements', label: 'Your Adventure', id: 'elopements', visible: elopements?.navVisible !== false },
-  { href: '/investment',  label: 'Investment',    id: 'investment',  visible: pricing?.navVisible !== false },
   { href: '/adventures',  label: 'My Adventures', id: 'adventures',  visible: adventures?.navVisible !== false },
   { href: '/about',       label: 'About',         id: 'about',       visible: about?.navVisible !== false },
   { href: '/blog',        label: 'Blog',          id: 'blog',        visible: blog?.navVisible !== false },
