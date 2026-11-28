@@ -112,14 +112,14 @@ All tokens in `src/styles/tokens.css`. Key values:
 ### Type system
 - **Calluna** comes from the Adobe Fonts kit `syy7mdd` (`use.typekit.net/syy7mdd.css` in `Base.astro`). **Inter** is loaded separately from Google Fonts. Weights only render if they're enabled in the Adobe kit.
 - `body` uses Calluna Light (300). Page hero H1s (every page except home, incl. the Your Adventure carousel title and story/post detail titles) are Calluna Regular (400), uppercase, `clamp(2.2rem, 6vw, 3rem)` (max 48px), set Oct 2026; they replaced Calluna Black 900. Section H2s use Calluna Semibold (600).
-- **Closing CTA titles** ("Planning something worth photographing?" etc.) match the homepage on every page: Calluna Light (300), `clamp(1.75rem, 3vw, 2.25rem)`, `<em>` words `--text-primary` and non-italic via `:global(em)` (Oct 2026). The rule is duplicated per page (`.cta__title` in about/adventures/blog/elopements/investment/pricing, `.cta-title` on home), so change all of them together.
+- **Closing CTA band** ("Planning something worth photographing?" etc.) is one component since Nov 2026: `src/components/ClosingCta.astro` (props `eyebrow`, `title` (HTML, `<em>`), `sub`, `buttonLabel`, `href`). Calluna Light (300), `clamp(1.75rem, 3vw, 2.25rem)`, `<em>` words `--text-primary`, non-italic. Change it there, not per page. Deep-link with `href="/contact?type=<session>"`.
 - Exception: the **homepage** hero title is Calluna Regular (400) at 80% opacity, and its `<em>` accent words (plus the CTA's) are `--text-primary`, not gold. This was a deliberate choice (Oct 2026). Nav links are Calluna 12px in `--text-primary`; only the underline marks the active page, and hover turns them gold (`--accent`), desktop and mobile menu.
 - **Eyebrows:** every `*eyebrow` class uses `font-size: var(--eyebrow-size)` (0.875rem = 14px) and `letter-spacing: var(--eyebrow-tracking)` (0.15em) from `tokens.css`. Change the token, not individual rules, and use the tokens on any new eyebrow.
 - **Body paragraphs:** every body-copy paragraph (about, story/post body, pricing intro, package desc, add-ons, expect steps, CTA subs, "Always Included" list items) uses `var(--body-size)` (1rem = 16px) and `var(--body-leading)` (1.5) from `tokens.css`. Use them on any new paragraph style. Lead/intro statements (About, Your Adventure) keep their larger size but use 1.5 line-height. Package feature lists are 14px (0.875rem) with body leading, on purpose.
 - UI text stays Inter: buttons, footer, form fields. `global.css` pins anything matching `[class*="eyebrow"]` or `[class*="__location"]` to Inter, so new eyebrow/location classes follow that naming to get it automatically.
 
 ## Hero Heights
-- **Home** (`index.astro`): the hero *and* both adventure-preview sections (`.adventure-hero`, "Your Adventure" / "My Adventures") share `height: 65vh; min-height: 560px`, back-to-back full-bleed with no gap between them. Hero copy is centered; the two `.adventure-hero` sections keep the old bottom-left placement/type-scale on purpose (a deliberate choice, not an inconsistency).
+- **Home** (`index.astro`): hero `65vh / min 560px`, copy centred. Below it, the **doors** (`.doors`, Nov 2026, spec v2 §3.2 replaced the stacked full-bleed previews): equal clickable cards Elopements / Family / My Adventures, `65vh / min 560px`, 2 or 3 across, stacked under 900px. The Family door appears only when Family's `navVisible` is true (always on previews, with a note).
 - **All other pages**: `height: 50vh; min-height: 380px` — except `adventures/[slug].astro` which keeps `min-height: 520px`
 
 ## Image tile text (`tile__*` in `global.css`)
@@ -129,7 +129,7 @@ Clickable full-bleed image sections share one four-line text block, taken from t
 - `tile__sub`: Calluna italic, 18px, line-height 1.2
 - `tile__link`: Calluna, 12px, uppercase, grey. The `→` comes from `::after`, so don't put an arrow in the markup.
 
-Used on the homepage previews and the Adventures and Blog list rows. Exception: on phones (≤768px) `blog.astro` shrinks its rows' tile text (eyebrow 12px, title 24px, sub 16px) because blog titles run long. Other tiles keep the shared sizes. New image tiles should use these classes, not their own type rules. The text-only prev/next story and post navs are not tiles.
+Used on the homepage doors and the Adventures and Blog list rows. Exception: three doors across shrink `tile__title` to `clamp(1.75rem, 2.6vw, 2.5rem)` (back to full size when stacked). Exception: on phones (≤768px) `blog.astro` shrinks its rows' tile text (eyebrow 12px, title 24px, sub 16px) because blog titles run long. Other tiles keep the shared sizes. New image tiles should use these classes, not their own type rules. The text-only prev/next story and post navs are not tiles.
 
 ## Nav Gradient (`src/components/Nav.astro`)
 Multi-stop fade avoids the hard horizontal halo:
@@ -173,24 +173,37 @@ Images distributed round-robin across 3 flex columns. Each item's `aspect-ratio`
 - **Keystatic asks to "create a new branch" on Save** when `main` moved after the tab loaded (e.g. Claude pushed code meanwhile). The post lands on that branch, not live. Merge it into `main` (`git merge --no-edit origin/<branch>`, push, delete the branch). Reload `/keystatic` before editing to avoid it. If main also got a save of the same item meanwhile, the merge conflicts (add/add on re-uploaded images): keep the newest save's side for that item's files (`git checkout --theirs -- <files>`), as with `Montana` on Oct 12 2026.
 - iCloud can create duplicate files like `src/pages/investment 2.astro`. Never commit them, because Astro turns any file in `src/pages/` into a page. Check `git status` for names ending in ` 2` and use `git add -u` or explicit paths, not `git add -A`. It duplicates brand-new files within days (Oct 2026: filmstrip code and highlight photos), so check after any session that adds files.
 - `michaelhutcheon.com` 308-redirects to `www.`; use `curl -L` when checking the live site.
+- **Dev server tangled** ("Invalid URL", "No cached compile metadata", Keystatic "Outdated Optimize Dep") after a branch switch or an `npm run build` alongside it: stop the preview server, `rm -rf node_modules.nosync/.vite`, restart. Stop the dev server before `npm run build`.
+- **Curl to `/api/contact`** needs `-H "Origin: <same host>"` (Astro returns 403 otherwise). In zsh, a `$VAR` holding several flags doesn't word-split.
+- **New Keystatic fields only reach the live CMS once merged.** To fill content for an unmerged branch, use local Keystatic on that branch and commit the content files.
 
 ## Nav visibility (CMS-driven)
-Every page singleton except `homePage` has a `navVisible` checkbox ("Show in navigation", default `true`). `Nav.astro` reads all six singletons at build time and drops links where `navVisible === false`. Missing values count as visible. Keystatic sidebar labels match the nav labels: Your Adventure (`elopementsPage`), Investment (`pricingPage`), My Adventures (`adventuresPage`), About, Blog (`blogListPage`), Contact, Home.
+Every page singleton except `homePage` has a `navVisible` checkbox ("Show in navigation", default `true`). `src/lib/nav.js` → `getNavLinks()` builds the header AND footer links (order: Elopements, Family, My Adventures, About, Blog, Contact) and drops any with `navVisible === false`; missing values count as visible. Contact is the button-style item. Blog is currently hidden. **Family is currently unlisted** (`navVisible: false`): that one flag also hides its homepage door, 404 link and sitemap entry and makes `/family` noindex. Ticking it launches Family everywhere.
 
 ## Adventure order (CMS-driven)
-`adventuresPage.storyOrder` is a drag-to-reorder list of `relationship` fields in Keystatic (My Adventures). `getOrderedStories()` in `src/lib/adventures.js` returns stories in that order, then any unlisted ones alphabetically. Use it, not `reader.collections.adventures.list()`, wherever adventures are listed or linked prev/next.
+`adventuresPage.storyOrder` is a drag-to-reorder list of `relationship` fields in Keystatic (My Adventures). `getOrderedStories()` in `src/lib/adventures.js` returns stories in that order, then any unlisted ones alphabetically. Use it, not `reader.collections.adventures.list()`, wherever adventures are listed or linked prev/next (also the sitemap). It only returns **published** Stories: `published` checkbox (default on); drafts get no page, listing, prev/next or sitemap entry (Nov 2026).
 
 ## Pricing / packages (CMS-driven, `pricingPage` singleton)
-- Packages, "Always Included" items, add-ons, and CTA live in the **Investment** singleton (`pricingPage`). They are no longer hardcoded.
-- They render on **both** `investment.astro` and `elopements.astro`. Elopements reads `pricingPage` alongside its own singleton, so one edit updates both pages.
-- `packages[].features` is a **multiline text string (one per line), not an array**. Render it with `(pkg.features ?? '').split('\n').filter(f => f.trim())`. Calling `.map` on it directly crashes the build.
-- `/pricing` redirects to `/investment` (`astro.config.mjs`). `pricing.astro` is an older near-duplicate of `investment.astro`.
-- Loose ends:
-  - `pkg.featured` is checked in templates but has no CMS field, so the featured style never applies.
-  - `elopementsPage.pricingEyebrow/Title/Sub` and `pricingTiers` exist in the schema but aren't rendered.
+- Packages, "Always Included" items and add-ons live in the **Packages (Elopements)** singleton (`pricingPage`) and render only on `elopements.astro` (via `PackageGrid` / `IncludedList`).
+- `/investment` and `/pricing` 301 to `/elopements#packages` (`astro.config.mjs`); `investment.astro` and `pricing.astro` were deleted Nov 2026. `pricingPage`'s hero/nav fields are labelled "Unused" and kept only so its content file loads.
+- `packages[].features` is a **multiline text string (one per line), not an array**. `PackageGrid` splits it; calling `.map` on it directly crashes the build.
+- Loose ends: `pkg.featured` is checked but has no CMS field; `elopementsPage.pricingEyebrow/Title/Sub` and `pricingTiers` exist in the schema but aren't rendered.
+
+## Site spec v2 systems (Nov 2026)
+Spec: `~/Library/CloudStorage/Dropbox/Cowork OS/Areas/Creative/michaelhutcheon-site-spec-v2.md`. To-do list beside it: `michaelhutcheon-site-todo.md`.
+- **Copy belongs to Michael.** Never write page copy; leave Keystatic fields empty. Empty slots render `<CopySlot label="…" />`, a dashed `[COPY]` marker shown only on dev and Vercel previews (`src/lib/copy-slot.js`), never in production.
+- **Contact form:** `contact.astro` posts to `src/pages/api/contact.js` (`prerender = false`, Vercel function), which emails via Resend's HTTP API. Env vars in Vercel (Production + Preview): `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`. Env changes need a redeploy. Session-type values (`elopement, engagement, family, mini-session, other`) must match in both files; `?type=` pre-selects. Honeypot field `company`. Without a key in dev, the email is logged to the server console.
+- **Site Settings** singleton (`content/settings.yaml`): public `email`, `instagramUrl`, `locationLine`. Read with `getSiteSettings()` (`src/lib/site.js`). `InstagramLink.astro` renders nothing until the URL is set.
+- **Shared blocks** (Elopements + Family): `SessionSteps`, `PackageGrid`, `IncludedList`, `Faq` (`<details>`, FAQPage JSON-LD, unanswered questions hidden live), `Testimonials` (by slug, only with the `permission` box ticked). `Faq` and `Testimonials` take `divider` so empty sections never leave doubled `section-rule`s.
+- **Testimonials** collection: first names, session type, quote, optional photo + alt, `permission`. Pages pick 1–3 (home 1–2) via relationship fields.
+- **SEO:** `seoFields(dir)` adds `metaTitle`, `metaDescription`, `ogImage` to a singleton. `Base.astro` props `title`, `description`, `noindex`, `ogImage` (`/images/…` path, served as `/_img/w1600/…`; default homepage hero) → canonical (www, no trailing slash), `og:*`, `twitter:card`, plus `<slot name="head" />` (home's ProfessionalService JSON-LD). Always pass a fallback to the current text when adding SEO fields.
+- **Sitemap / robots:** `src/pages/sitemap.xml.js` (no package; skips unlisted Family and draft Stories), `public/robots.txt`. `/sitemap-index.xml` 301s to it.
+- **Alt text:** gallery items have optional `alt`; `galleryAlt()` in `src/lib/adventures.js` falls back to title, then "<page> — photo N". Gallery tiles are `role="img"` + `aria-label`, and the lightbox uses `data-lightbox-alt`. Portraits on Home and About are real `<img>`s with alt fields.
+- **Filmstrip** is on Story and blog post pages only (removed from Elopements and Family, Nov 2026).
 
 ## CMS-driven Content (Keystatic `homePage` singleton)
 - Hero image, eyebrow, title (`heroTitle`, see `<em>` convention above), subtitle, location tag, body text
-- Adventure + elopement preview images — `adventurePreviewImage` / `elopementPreviewImage`, single `img()` fields (not arrays). Each is the full-bleed background photo for its `.adventure-hero` section on the homepage, not a small gallery.
-- About portrait image
+- Door images: `elopementPreviewImage` / `familyPreviewImage` / `adventurePreviewImage`, single `img()` fields; door copy `elopements*`, `family*`, `adventures*` (Eyebrow/Title/Sub/Link)
+- `testimonials` (max 2) for the strip above the CTA; SEO fields
+- About portrait image + `aboutPortraitAlt`
 - About headline + about body paragraph (`aboutHeadline`, `aboutBody` fields)
