@@ -129,11 +129,9 @@ const packages = [
 
   <IncludedList label="Always Included" items={page.alwaysIncluded ?? []} />
 
-  <Testimonials slugs={page.testimonials ?? []} />
+  <Testimonials slugs={page.testimonials ?? []} divider />
 
-  <hr class="section-rule" />
-
-  <Faq eyebrow={page.faqEyebrow} title={page.faqTitle} items={page.faq ?? []} />
+  <Faq eyebrow={page.faqEyebrow} title={page.faqTitle} items={page.faq ?? []} divider />
 
   <hr class="section-rule" />
 

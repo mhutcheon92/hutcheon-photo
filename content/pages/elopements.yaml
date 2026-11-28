@@ -90,3 +90,10 @@ pricingTiers:
 ctaEyebrow: Elopements & Couples
 ctaTitle: Planning something worth photographing?
 ctaSub: I'd love to hear about it.
+faq:
+  - question: Do we need a permit to photograph in the Smokies?
+  - question: How far will you travel?
+  - question: When will we get our photos?
+  - question: What if the weather turns?
+  - question: How do we book, and what's the deposit?
+  - question: Can family or friends come?

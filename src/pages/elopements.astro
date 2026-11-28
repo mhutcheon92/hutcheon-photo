@@ -4,17 +4,22 @@ import ClosingCta from '../components/ClosingCta.astro';
 import SessionSteps from '../components/SessionSteps.astro';
 import PackageGrid from '../components/PackageGrid.astro';
 import IncludedList from '../components/IncludedList.astro';
+import HighlightsFilmstrip from '../components/HighlightsFilmstrip.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import CopySlot from '../components/CopySlot.astro';
 import { reader } from '../lib/reader.js';
 
 const page = await reader.singletons.elopementsPage.read();
 const pricing = await reader.singletons.pricingPage.read();
 const carouselImgs = page.carouselImages ?? [];
 const galleryImgs = page.galleryImages ?? [];
+const hasEngagement = Boolean(page.engagementTitle?.trim() && page.engagementText?.trim());
 ---
 
 <Base
-  title="Your Adventure — Elopements · Michael Hutcheon Photography"
-  description="Elopement photography in the Great Smoky Mountains and beyond. Intimate, unhurried, and entirely yours — by Knoxville-based photographer Michael Hutcheon."
+  title={page.metaTitle || 'Your Adventure — Elopements · Michael Hutcheon Photography'}
+  description={page.metaDescription || 'Elopement photography in the Great Smoky Mountains and beyond. Intimate, unhurried, and entirely yours — by Knoxville-based photographer Michael Hutcheon.'}
   activePage="elopements"
 >
 
@@ -61,6 +66,8 @@ const galleryImgs = page.galleryImages ?? [];
 
     <p class="carousel__location">{page.heroLocation}</p>
   </section>
+
+  <HighlightsFilmstrip items={page.highlights ?? []} />
 
   <!-- ============================================================
        PAGE INTRO
@@ -161,6 +168,36 @@ const galleryImgs = page.galleryImages ?? [];
       </div>
     </div>
   </section>
+
+  <!-- ============================================================
+       ENGAGEMENT SESSIONS
+       ============================================================ -->
+  {hasEngagement ? (
+    <>
+      <hr class="section-rule" />
+      <section class="engagement">
+        <div class="container">
+          <div class="engagement__inner reveal">
+            <div class="engagement__label">
+              <p class="engagement__eyebrow">Couples</p>
+            </div>
+            <div class="engagement__copy">
+              <h2 class="engagement__title">{page.engagementTitle}</h2>
+              {page.engagementPrice && <p class="engagement__price">{page.engagementPrice}</p>}
+              <p class="engagement__text">{page.engagementText}</p>
+              <a href="/contact?type=engagement" class="engagement__cta">{page.engagementButton || 'Enquire'} →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  ) : (
+    <div class="container"><CopySlot label="Engagement sessions: heading, 2–3 sentences, price (Keystatic → Elopements)" /></div>
+  )}
+
+  <Testimonials slugs={page.testimonials ?? []} divider />
+
+  <Faq eyebrow={page.faqEyebrow} title={page.faqTitle} items={page.faq ?? []} divider />
 
   <hr class="section-rule" />
 
@@ -457,6 +494,60 @@ const galleryImgs = page.galleryImages ?? [];
   }
 }
 
+
+/* ── Engagement sessions (same layout as Add-ons) ─────────── */
+.engagement {
+  padding-block: var(--space-xl);
+}
+.engagement__inner {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 5rem;
+  align-items: start;
+}
+.engagement__eyebrow {
+  font-size: var(--eyebrow-size);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 0.3rem;
+}
+.engagement__copy { max-width: 580px; }
+.engagement__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+.engagement__price {
+  font-size: 1.125rem;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  margin-bottom: 1.25rem;
+}
+.engagement__text {
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+  margin-bottom: 1.75rem;
+}
+.engagement__cta {
+  display: inline-flex;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--t-fast);
+}
+.engagement__cta:hover { color: var(--accent); }
+@media (max-width: 768px) {
+  .engagement__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
 </style>
 
 <script>

@@ -151,7 +151,10 @@ export default config({
       path: 'content/pages/elopements',
       schema: {
         navVisible: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
+        metaTitle:       fields.text({ label: 'SEO: Page Title', description: 'e.g. "Smoky Mountain Elopement Photographer — Michael Hutcheon".' }),
+        metaDescription: fields.text({ label: 'SEO: Meta Description', multiline: true, description: 'About 155 characters. Must match the Still price: packages from [price], story-led approach.' }),
         carouselImages:  imgArray('Carousel Slides', 'elopements'),
+        highlights:      highlightsArray('elopements'),
         heroEyebrow:     fields.text({ label: 'Hero Eyebrow' }),
         heroTitle:       fields.text({ label: 'Hero Title' }),
         heroSub:         fields.text({ label: 'Hero Subtitle' }),
@@ -180,6 +183,26 @@ export default config({
           }),
           { label: 'Pricing Tiers', itemLabel: props => props.fields.name.value },
         ),
+        engagementTitle:  fields.text({ label: 'Engagement Sessions — Heading', description: 'Plain, names the session type. The block is hidden on the live site until this and the text are filled in.' }),
+        engagementText:   fields.text({ label: 'Engagement Sessions — Text', multiline: true, description: "2–3 sentences: who it's for, length, location approach, image count, turnaround." }),
+        engagementPrice:  fields.text({ label: 'Engagement Sessions — Price', description: 'e.g. "From $650".' }),
+        engagementButton: fields.text({ label: 'Engagement Sessions — Button Text', description: 'Leave blank for "Enquire".' }),
+
+        testimonials: fields.array(
+          fields.relationship({ label: 'Testimonial', collection: 'testimonials' }),
+          { label: 'Testimonials', description: 'Pick 1–3. The section is hidden when empty.', validation: { length: { max: 3 } } },
+        ),
+
+        faqEyebrow: fields.text({ label: 'FAQ — Eyebrow' }),
+        faqTitle:   fields.text({ label: 'FAQ — Title' }),
+        faq: fields.array(
+          fields.object({
+            question: fields.text({ label: 'Question' }),
+            answer:   fields.text({ label: 'Answer', multiline: true, description: '1–3 sentences. A question with no answer is hidden on the live site.' }),
+          }),
+          { label: 'FAQ', itemLabel: props => props.fields.question.value || 'Question' },
+        ),
+
         ctaEyebrow:     fields.text({ label: 'CTA Eyebrow' }),
         ctaTitle:       fields.text({ label: 'CTA Title' }),
         ctaSub:         fields.text({ label: 'CTA Subtitle' }),

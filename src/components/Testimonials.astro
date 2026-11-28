@@ -6,7 +6,7 @@
  */
 import { reader } from '../lib/reader.js';
 
-const { slugs = [], eyebrow } = Astro.props;
+const { slugs = [], eyebrow, divider = false } = Astro.props;
 const TYPE_LABELS = {
   elopement: 'Elopement',
   engagement: 'Engagement',
@@ -23,6 +23,7 @@ const entries = (
   )
 ).filter((t) => t && t.permission && t.quote?.trim());
 ---
+{entries.length > 0 && divider && <hr class="section-rule" />}
 {entries.length > 0 && (
   <section class="testimonials">
     <div class="container">
