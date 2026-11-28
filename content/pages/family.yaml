@@ -1,18 +1,114 @@
 navVisible: false
+metaTitle: Family Photographer in Knoxville, TN | Michael Hutcheon
+metaDescription: >-
+  Relaxed family photos in Knoxville and the Smoky Mountains. Mini-sessions
+  from $200 and longer family sessions, delivered to a private online gallery.
 heroEyebrow: Family
+heroTitle: Family Sessions
+heroSub: Relaxed family photos around Knoxville and the Smokies.
+heroLocation: Knoxville | East Tennessee
+introText: >-
+  I have two young boys at home, so I know how family photos usually go.
+  Someone's hungry, someone's hiding behind a leg, and the best picture shows
+  up the second everyone stops trying. I photograph families the same way I
+  photograph a ridge before sunrise. I find good light, keep things easy and
+  wait for the moment. What you get back is your family as it is right now, at
+  an age that won't last long.
+introSig: Michael
+sessionEyebrow: How it works
+sessionTitle: Simple from start to finish
 sessionSteps:
   - number: '01'
     title: Before
+    text: >-
+      Once you book, I'll send a short questionnaire about who's coming, how
+      old the kids are and anything I should know. You'll also get a few notes
+      on what to wear. There's nothing to rehearse.
   - number: '02'
     title: The Session
+    text: >-
+      We start with a few posed family shots while everyone's fresh, then I let
+      the kids lead. Chasing, climbing on Dad, rolling around with the dog.
+      That's usually where the best frames come from. I'll give you simple
+      direction throughout, so you never have to wonder what to do with your
+      hands.
   - number: '03'
     title: After
+    text: >-
+      I edit every image by hand in the warm, film-style look you see across
+      this site. Your private gallery arrives within one week for mini-sessions
+      and two weeks for family sessions, ready to download, share and print.
+packagesEyebrow: Sessions & pricing
+packagesStatement: >-
+  Mini-sessions run on set dates through the year. Family sessions are booked
+  whenever suits you.
+miniSession:
+  name: Mini-Session
+  price: $200
+  features: |-
+    Up to 30 minutes
+    At our home in Knoxville (address sent when you book)
+    20 edited images, half posed and half candid
+    Private gallery within one week
+    Up to 6 people, pets welcome
+  datesNote: New dates open each spring and fall.
+  buttonLabel: See open dates
+familySession:
+  name: Family Session
+  price: $450
+  features: |-
+    Up to 1 hour
+    A location you choose within 45 minutes of Knoxville, Smokies included
+    50 edited images
+    Private gallery within two weeks
+    Room for grandparents, cousins and the dog
 travelSession:
-  show: false
+  show: true
+  name: Mini-Session at Your Place
+  price: $275
+  description: >-
+    The same short session, at your home or a nearby spot that works for your
+    family.
+  features: |-
+    Up to 30 minutes
+    Your home or a park within 30 minutes of Knoxville
+    20 edited images, half posed and half candid
+    Private gallery within one week
+alwaysIncluded:
+  - Every image edited by hand
+  - Private online gallery
+  - Full-resolution downloads
+  - Personal print release
+  - Help with what to wear
+faqEyebrow: Questions
+faqTitle: Before you book
 faq:
   - question: What if my kids won't cooperate?
+    answer: >-
+      They don't have to. Most of my favorite frames happen after the posed
+      shots are done and the kids have stopped listening. I build in breaks,
+      and snacks are always allowed.
   - question: What should we wear?
+    answer: >-
+      Pick two or three colors that sit well together, and keep busy patterns
+      and big logos to a minimum. Comfortable clothes beat new ones. I'll send
+      a short guide after you book.
   - question: Can grandparents or the dog join?
+    answer: >-
+      Bring them. Mini-sessions fit up to 6 people plus pets. For a bigger
+      group, book a family session so there's time to get everyone.
   - question: What happens if it rains?
+    answer: >-
+      If the forecast looks bad, I'll message you the day before and we'll move
+      to the next open date at no charge.
   - question: How long until we get our photos?
+    answer: One week for mini-sessions, two weeks for family sessions.
   - question: Do you offer prints?
+    answer: >-
+      You can order prints straight from your gallery, or use your print
+      release to print anywhere you like.
+ctaEyebrow: Moments That Matter
+ctaTitle: Book a time while they're <em>still this small</em>.
+ctaSub: >-
+  Mini-session dates fill first. Send a note and I'll get back to you within a
+  couple of days.
